@@ -61,8 +61,8 @@ in
       };
 
       casks = [
+        "bettermouse" # not in nixpkgs
         "cleanshot" # not in nixpkgs
-        "linearmouse" # not in nixpkgs
         "lyn" # not in nixpkgs
         "macfuse" # not in nixpkgs
         "mouseless" # no aarch64-darwin
