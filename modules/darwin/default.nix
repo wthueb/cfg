@@ -121,10 +121,7 @@ in
     };
 
     taps = [ "vjeantet/tap" ];
-    brews = [
-      "mas"
-      "vjeantet/tap/alerter"
-    ];
+    brews = [ "vjeantet/tap/alerter" ];
   };
 
   launchd.user.envVariables.PATH = [

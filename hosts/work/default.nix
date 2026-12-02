@@ -1,6 +1,7 @@
 { self, lib, ... }:
 {
   wthueb = {
+    appStore.enable = false;
     desktop = {
       enable = true;
       personal = false;
