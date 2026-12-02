@@ -16,7 +16,6 @@
         nil
         nushell
         nushellPlugins
-        plezy
         raycast
         starship
         wezterm
@@ -43,6 +42,12 @@
       }
     );
   })
+  (
+    final: prev:
+    prev.lib.optionalAttrs prev.stdenv.hostPlatform.isDarwin {
+      plezy = final.callPackage ./packages/plezy.nix { };
+    }
+  )
   (final: prev: {
     cadvisor = prev.cadvisor.overrideAttrs (
       finalAttrs: _: {
@@ -65,16 +70,6 @@
         substituteInPlace vendor/github.com/grafana/dskit/tracing/otel.go \
           --replace-fail '"go.opentelemetry.io/otel/semconv/v1.39.0"' '"go.opentelemetry.io/otel/semconv/v1.43.0"'
       '';
-    });
-  })
-  (final: prev: {
-    plezy = prev.plezy.overrideAttrs (old: {
-      version = "2.23.0";
-
-      src = final.fetchurl {
-        url = "https://github.com/edde746/plezy/releases/download/2.23.0/plezy-macos.dmg";
-        hash = "sha256-6s3PZZ4jbD4oVY/KkSsj4HBIbl9vxEeJ8o6gSbXojpQ=";
-      };
     });
   })
   (final: prev: {
