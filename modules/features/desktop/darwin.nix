@@ -56,6 +56,8 @@ in
     homebrew = {
       masApps = {
         "Amphetamine" = 937984704;
+      }
+      // lib.optionalAttrs cfg.personal {
         "Bitwarden" = 1352778147;
         "WhatsApp Messenger" = 310633997;
       };
