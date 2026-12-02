@@ -2,12 +2,14 @@
   config,
   lib,
   pkgs,
+  username,
   ...
 }:
 {
   imports = [ ./hardware.nix ];
 
   wthueb.plex.enable = true;
+  wthueb.tailscale.enable = true;
 
   wthueb.nas.shares.data.path = "/volume1/data";
 
@@ -29,7 +31,7 @@
     daemon.settings.metrics-addr = "0.0.0.0:9323";
   };
 
-  users.users.wil.extraGroups = [ "docker" ];
+  users.users.${username}.extraGroups = [ "docker" ];
 
   services.postfix = {
     enable = true;

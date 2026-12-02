@@ -2,10 +2,12 @@
   self,
   config,
   pkgs,
+  username,
   ...
 }:
 let
-  logPath = name: "/Users/wil/Library/Logs/${name}.log";
+  home = config.home-manager.users.${username};
+  logPath = name: "${home.home.homeDirectory}/Library/Logs/${name}.log";
 in
 {
   environment.systemPackages = with pkgs; [
@@ -40,21 +42,22 @@ in
 
   wthueb = {
     desktop.enable = true;
+    distributedBuilds.enable = true;
     gc.store.automatic = false;
     keyboard.enable = true;
     services = {
       codex-lb.enable = true;
       #meridian.enable = true;
     };
+    tailscale.enable = true;
     video.enable = true;
   };
 
   system = {
-    primaryUser = "wil";
     defaults.dock = {
       persistent-apps =
         let
-          hmApps = "${config.home-manager.users.wil.home.homeDirectory}/${config.home-manager.users.wil.targets.darwin.copyApps.directory}";
+          hmApps = "${home.home.homeDirectory}/${home.targets.darwin.copyApps.directory}";
         in
         [
           "${hmApps}/Brave Browser.app"
@@ -76,7 +79,7 @@ in
     stateVersion = 6;
   };
 
-  home-manager.users.wil = {
+  home-manager.users.${username} = {
     launchd.agents = {
       ssh-agent.config = {
         StandardOutPath = logPath "ssh-agent";
@@ -88,6 +91,6 @@ in
   ids.gids.nixbld = 30000;
 
   security.sudo.extraConfig = ''
-    wil ALL=(ALL) NOPASSWD: ALL
+    ${username} ALL=(ALL) NOPASSWD: ALL
   '';
 }

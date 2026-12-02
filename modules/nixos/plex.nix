@@ -1,4 +1,9 @@
-{ config, lib, ... }:
+{
+  config,
+  lib,
+  username,
+  ...
+}:
 {
   options.wthueb.plex.enable = lib.mkEnableOption "Plex host integration";
 
@@ -9,6 +14,6 @@
 
     users.groups.plex.gid = 5000;
 
-    users.users.wil.extraGroups = [ "plex" ];
+    users.users.${username}.extraGroups = [ "plex" ];
   };
 }

@@ -2,6 +2,7 @@
   config,
   lib,
   pkgs,
+  username,
   ...
 }:
 let
@@ -20,59 +21,17 @@ in
       garbageCollector.strategy = "automatic";
     };
 
-    buildMachines =
-      let
-        mkBuildMachine =
-          {
-            hostName,
-            maxJobs,
-            speedFactor,
-          }:
-          {
-            hostName = hostName;
-            systems = [ "x86_64-linux" ];
-            supportedFeatures = [
-              "nixos-test"
-              "benchmark"
-              "big-parallel"
-              "kvm"
-            ];
-            maxJobs = maxJobs;
-            speedFactor = speedFactor;
-            protocol = "ssh-ng";
-            sshUser = "wil";
-            sshKey = "/Users/wil/.ssh/id_ed25519";
-          };
-      in
-      [
-        (mkBuildMachine {
-          hostName = "minecraft";
-          maxJobs = 4;
-          speedFactor = 3;
-        })
-        (mkBuildMachine {
-          hostName = "mbk";
-          maxJobs = 4;
-          speedFactor = 1;
-        })
-      ];
-    distributedBuilds = true;
-    customSettings = {
-      trusted-users = [ "wil" ];
-      builders-use-substitutes = true;
-    };
+    customSettings.trusted-users = [ username ];
   };
 
-  users.users.wil = {
-    name = "wil";
-    home = "/Users/wil";
+  users.users.${username} = {
+    name = username;
+    home = "/Users/${username}";
     # nushell is functionally the default shell, see home/nu.nix
     shell = pkgs.nushell;
   };
 
   programs.bash.enable = true;
-
-  environment.etc."resolver/ts.net".enable = lib.mkForce false;
 
   environment.etc."ssh/sshd_config.d/150-login-path.conf".text =
     let
@@ -89,6 +48,7 @@ in
     '';
 
   system = {
+    primaryUser = username;
     activationScripts.postActivation.text = lib.mkAfter ''
       /bin/launchctl config user path ${lib.escapeShellArg config.launchd.user.envVariables.PATH}
     '';
@@ -128,6 +88,9 @@ in
         _HIHideMenuBar = true;
 
         AppleInterfaceStyle = "Dark";
+
+        KeyRepeat = 2;
+        InitialKeyRepeat = 25;
 
         "com.apple.swipescrolldirection" = false; # disable "natural" scrolling
 
@@ -187,7 +150,7 @@ in
     };
   };
 
-  home-manager.users.wil.home = {
+  home-manager.users.${username}.home = {
     sessionPath = lib.optional config.homebrew.enable (config.homebrew.prefix + "/bin");
   };
 

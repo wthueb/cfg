@@ -1,4 +1,4 @@
-{ config, ... }:
+{ config, username, ... }:
 let
   nginx = config.services.nginx;
   common = {
@@ -16,8 +16,8 @@ let
 in
 {
   systemd.tmpfiles.rules = [
-    "d /srv/files 2750 wil ${nginx.group} -"
-    "d /srv/files/public 2750 wil ${nginx.group} -"
+    "d /srv/files 2750 ${username} ${nginx.group} -"
+    "d /srv/files/public 2750 ${username} ${nginx.group} -"
     "a+ /srv/files - - - - default:user::rwx,default:group::r-x,default:mask::r-x,default:other::---"
     "a+ /srv/files/public - - - - default:user::rwx,default:group::r-x,default:mask::r-x,default:other::---"
   ];

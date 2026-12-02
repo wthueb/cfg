@@ -3,6 +3,7 @@
   lib,
   pkgs,
   utils,
+  username,
   ...
 }:
 let
@@ -31,10 +32,11 @@ in
 {
   imports = [ ./hardware.nix ];
 
-  wthueb.nas.shares.plex.path = "/volume1/plex";
+  wthueb.tailscale.enable = true;
 
+  wthueb.nas.shares.plex.path = "/volume1/plex";
   users.groups.plex.gid = 5000;
-  users.users.wil.extraGroups = [ "plex" ];
+  users.users.${username}.extraGroups = [ "plex" ];
 
   virtualisation = {
     podman = {
@@ -89,8 +91,8 @@ in
       ])
     ];
     tmpfiles.rules = [
-      "d /var/lib/wi1-bot-transcoder 0750 wil plex -"
-      "d /var/log/wi1-bot-transcoder 0750 wil plex -"
+      "d /var/lib/wi1-bot-transcoder 0750 ${username} plex -"
+      "d /var/log/wi1-bot-transcoder 0750 ${username} plex -"
     ];
     services.podman-wi1-bot-transcoder = {
       requires = [ "network-online.target" ];

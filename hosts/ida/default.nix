@@ -11,5 +11,7 @@
     ./influxdb.nix
   ];
 
+  wthueb.tailscale.enable = true;
+
   system.stateVersion = "25.05";
 }

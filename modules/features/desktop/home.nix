@@ -11,21 +11,25 @@ in
   imports = [ ./sketchybar ];
 
   config = lib.mkIf cfg.enable {
-    home.packages = with pkgs; [
-      brave
-      element-desktop
-      firefox-bin
-      nerd-fonts.fira-code
-      nerd-fonts.sauce-code-pro
-      nil
-      nixfmt
-      plezy
-      postman
-      spotify
-      thunderbird-esr-bin
-      vesktop
-      winbox
-    ];
+    home.packages =
+      with pkgs;
+      [
+        nerd-fonts.fira-code
+        nerd-fonts.sauce-code-pro
+        nil
+        nixfmt
+        postman
+        spotify
+        thunderbird-esr-bin
+      ]
+      ++ lib.optionals cfg.personal [
+        brave
+        element-desktop
+        firefox-bin
+        plezy
+        vesktop
+        winbox
+      ];
 
     fonts.fontconfig.enable = true;
 

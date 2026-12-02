@@ -13,7 +13,9 @@ in
     wthueb.services.skhd = {
       enable = true;
       package = pkgs.skhd-zig;
-      config = lib.replaceStrings [ "skhd -k" ] [ "${lib.getExe skhd} -k" ] (builtins.readFile ./skhdrc);
+      config =
+        lib.replaceStrings [ "skhd -k" "@username@" ] [ "${lib.getExe skhd} -k" config.home.username ]
+          (builtins.readFile ./skhdrc);
       extraPackages = [
         pkgs.yabai
         pkgs.sketchybar

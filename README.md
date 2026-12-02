@@ -4,13 +4,21 @@ to install:
 
 nix systems:
 
-```bash
+```nushell
 git clone https://github.com/wthueb/cfg.git ~/.cfg
 
 # and one of the following:
 # sudo darwin-rebuild switch --flake ~/.cfg
 # sudo nixos-rebuild switch --flake ~/.cfg
 # nix run nixpkgs#release-XX.XX -- switch --flake ~/.cfg
+```
+
+Host accounts are selected with `username` in `flake.nix` (`mkSystem` defaults to `wil`).
+The `work` Darwin configuration uses `whuebner` and leaves the hostname to MDM
+(`hostname = null`). Select it explicitly when rebuilding locally:
+
+```nushell
+sudo darwin-rebuild switch --flake ~/.cfg#work
 ```
 
 windows/non-nix systems:

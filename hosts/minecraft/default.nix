@@ -29,6 +29,8 @@ in
 
   nixpkgs.overlays = [ inputs.nix-minecraft.overlay ];
 
+  wthueb.tailscale.enable = true;
+
   services.minecraft-servers = {
     enable = true;
     eula = true;

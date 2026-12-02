@@ -14,6 +14,8 @@ in
     ./authelia.nix
   ];
 
+  wthueb.tailscale.enable = true;
+
   networking.firewall.allowedTCPPorts = lib.mapAttrsToList (
     _: entryPoint: lib.toInt (lib.last (lib.splitString ":" entryPoint.address))
   ) config.services.traefik.staticConfigOptions.entryPoints;

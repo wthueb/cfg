@@ -120,11 +120,11 @@
         };
       };
 
-      homeConfig = {
+      homeConfig = username: {
         home-manager = {
           useGlobalPkgs = true;
           useUserPackages = true;
-          users.wil = import ./home.nix;
+          users.${username} = import ./home.nix;
           extraSpecialArgs = { inherit inputs; };
         };
       };
@@ -145,6 +145,13 @@
         darwinConfigurations.wil-mac = mkSystem {
           name = "wil-mac";
           system = "aarch64-darwin";
+        };
+
+        darwinConfigurations.work = mkSystem {
+          name = "work";
+          system = "aarch64-darwin";
+          username = "whuebner";
+          hostname = null;
         };
 
         nixosConfigurations.mbk = mkSystem {
@@ -364,7 +371,8 @@
 
             sketchybar =
               let
-                cfg = self.darwinConfigurations.wil-mac.config.home-manager.users.wil.programs.sketchybar;
+                darwin = self.darwinConfigurations.wil-mac.config;
+                cfg = darwin.home-manager.users.${darwin.system.primaryUser}.programs.sketchybar;
                 luaPackages = cfg.luaPackage.pkgs;
                 libs = [
                   cfg.sbarLuaPackage

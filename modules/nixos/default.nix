@@ -3,6 +3,7 @@
   config,
   lib,
   pkgs,
+  username,
   ...
 }:
 {
@@ -29,17 +30,15 @@
     }
   '';
 
-  nix.settings.trusted-users = [ "wil" ];
+  nix.settings.trusted-users = [ username ];
 
   networking = {
     networkmanager.enable = true;
     firewall = {
       enable = true;
 
-      trustedInterfaces = [ config.services.tailscale.interfaceName ];
-
       allowedTCPPorts = [ ];
-      allowedUDPPorts = [ config.services.tailscale.port ];
+      allowedUDPPorts = [ ];
 
       extraCommands = ''
         iptables -A nixos-fw -p all -s 192.168.0.0/16 -j nixos-fw-accept
@@ -80,18 +79,13 @@
     settings = {
       PermitRootLogin = "no";
     };
-    # only allow PasswordAuthentication on local network/tailscale
+    # only allow PasswordAuthentication on local network
     extraConfig = ''
       PasswordAuthentication no
 
-      Match Address 10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,100.64.0.0/10
+      Match Address 10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
         PasswordAuthentication yes
     '';
-  };
-
-  services.tailscale = {
-    enable = true;
-    useRoutingFeatures = "server";
   };
 
   services.cron.enable = true;
@@ -108,10 +102,10 @@
 
   users.mutableUsers = false;
 
-  users.users.wil = {
-    name = "wil";
+  users.users.${username} = {
+    name = username;
     uid = 1000;
-    home = "/home/wil";
+    home = "/home/${username}";
     isNormalUser = true;
     hashedPasswordFile = config.sops.secrets.wil-password.path;
     extraGroups = [
@@ -126,7 +120,7 @@
     neededForUsers = true;
   };
 
-  services.getty.autologinUser = lib.mkForce "wil";
+  services.getty.autologinUser = lib.mkForce username;
 
   security.sudo = {
     enable = true;

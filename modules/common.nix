@@ -3,14 +3,15 @@
   lib,
   pkgs,
   hostname,
+  username,
   ...
 }:
 {
-  networking.hostName = hostname;
+  networking.hostName = lib.mkIf (hostname != null) hostname;
 
   wthueb.gc.enable = lib.mkDefault true;
 
-  home-manager.users.wil.wthueb = lib.getAttrs (builtins.filter (
+  home-manager.users.${username}.wthueb = lib.getAttrs (builtins.filter (
     n: builtins.hasAttr n config.wthueb
   ) (import ../lib/features.nix).names) config.wthueb;
 
@@ -47,9 +48,7 @@
     };
   };
 
-  services.tailscale.enable = true;
-
-  users.users.wil.openssh.authorizedKeys.keys = [
+  users.users.${username}.openssh.authorizedKeys.keys = [
     "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEAlhysK1b0FyyN0XXKf8BR76UIZGHiVnMUPNjYmuJ6k wil@wil-mac"
   ];
 }

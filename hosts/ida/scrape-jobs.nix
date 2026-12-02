@@ -5,9 +5,9 @@
   ...
 }:
 let
-  hosts = builtins.filter (node: builtins.hasAttr "wthueb" node.config) (
-    lib.mapAttrsToList (_: v: v) self.nixosConfigurations
-  );
+  hosts = builtins.filter (
+    node: lib.hasAttrByPath [ "wthueb" "exporters" "scrapeTargets" ] node.config
+  ) (lib.mapAttrsToList (_: v: v) self.nixosConfigurations);
 
   autoEntries = builtins.concatMap (
     node:

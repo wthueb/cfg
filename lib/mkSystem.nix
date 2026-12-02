@@ -8,6 +8,7 @@
   system,
   name,
   hostname ? name,
+  username ? "wil",
 }:
 let
   parsedSystem = builtins.match "^.+-(linux|darwin)$" system;
@@ -48,10 +49,17 @@ systemFunc {
     ../modules/common.nix
     ../modules/${os}
     ../hosts/${name}
-    homeConfig
+    (homeConfig username)
   ]
   ++ inputs.nixpkgs.lib.optional (builtins.pathExists secretsFile) {
     sops.defaultSopsFile = secretsFile;
   };
-  specialArgs = { inherit self inputs hostname; };
+  specialArgs = {
+    inherit
+      self
+      inputs
+      hostname
+      username
+      ;
+  };
 }
