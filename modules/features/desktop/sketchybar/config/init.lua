@@ -3,7 +3,7 @@ local sbar = require("sketchybar")
 local colors = require("colors")
 
 sbar.bar({
-    height = 45,
+    height = require("bar_config").height,
     color = colors.bg,
     border_width = 0,
     shadow = false,

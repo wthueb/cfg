@@ -9,6 +9,10 @@ let
 in
 {
   config = lib.mkIf cfg.enable {
+    xdg.configFile."sketchybar/bar_config.lua".text = ''
+      return { height = ${toString cfg.sketchybar.height} }
+    '';
+
     programs.sketchybar = {
       enable = pkgs.stdenv.isDarwin;
       configType = "lua";
