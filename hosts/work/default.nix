@@ -1,4 +1,4 @@
-{ self, ... }:
+{ self, lib, ... }:
 {
   wthueb = {
     desktop = {
@@ -6,6 +6,7 @@
       personal = false;
     };
     keyboard.enable = true;
+    security.tcc.enable = lib.mkForce false;
   };
 
   system = {
