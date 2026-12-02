@@ -4,6 +4,7 @@
     appStore.enable = false;
     desktop = {
       enable = true;
+      elgato = true;
       personal = false;
     };
     keyboard.enable = true;

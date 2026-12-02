@@ -71,6 +71,10 @@ in
       ++ lib.optionals cfg.personal [
         "lyn"
         "steam"
+      ]
+      ++ lib.optionals cfg.elgato [
+        "elgato-stream-deck"
+        "elgato-wave-link"
       ];
     };
 
