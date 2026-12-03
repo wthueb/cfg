@@ -63,11 +63,11 @@ in
         [
           "${hmApps}/Brave Browser.app"
           "${hmApps}/Thunderbird.app"
-          "/System/Applications/Messages.app"
           "${hmApps}/Vesktop.app"
+          "/System/Applications/Messages.app"
           "${braveApps}/Google Calendar.app"
-          "${hmApps}/WezTerm.app"
           "${hmApps}/Spotify.app"
+          "${hmApps}/WezTerm.app"
           "${hmApps}/Plezy.app"
         ];
       persistent-others = [ ];
