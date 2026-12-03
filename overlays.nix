@@ -17,6 +17,7 @@
         nushell
         nushellPlugins
         raycast
+        sketchybar
         starship
         wezterm
         yabai
@@ -41,6 +42,20 @@
         };
       }
     );
+  })
+  (final: prev: {
+    sketchybar = prev.sketchybar.overrideAttrs (old: {
+      patches = (old.patches or [ ]) ++ [
+        ./modules/features/desktop/sketchybar/patches/menu-bar-strip.patch
+      ];
+      doCheck = true;
+      postCheck = (old.postCheck or "") + ''
+        $CC -Wall -Wextra -Werror -I src \
+          ${./modules/features/desktop/sketchybar/tests/menu-bar-strip.c} \
+          -framework CoreGraphics -framework CoreFoundation -o menu-bar-strip-test
+        ./menu-bar-strip-test
+      '';
+    });
   })
   (
     final: prev:

@@ -1,0 +1,158 @@
+--- a/src/bar.h
++++ b/src/bar.h
+@@ -9,0 +10,3 @@
++  bool menu_bar_raised;
++  bool native_menu_shown;
++  bool siri_shown;
+--- a/src/bar.c
++++ b/src/bar.c
+@@ -86 +86,3 @@
+-  window_set_level(&bar->window, g_bar_manager.window_level);
++  uint32_t level = bar->menu_bar_raised ? kCGStatusWindowLevel + 1
++                                        : g_bar_manager.window_level;
++  window_set_level(&bar->window, level);
+@@ -99 +101 @@
+-    window_set_level(window, g_bar_manager.window_level);
++    window_set_level(window, level);
+--- a/src/bar_manager.h
++++ b/src/bar_manager.h
+@@ -16,0 +17,2 @@
++  CFRunLoopTimerRef menu_bar_clock;
++  CFAbsoluteTime menu_bar_next_scan;
+--- a/src/bar_manager.c
++++ b/src/bar_manager.c
+@@ -12,0 +13 @@
++#include "menu_bar_strip_poll.h"
+@@ -21,0 +23,10 @@
++  bar_manager->menu_bar_clock = NULL;
++  bar_manager->menu_bar_next_scan = 0;
++  if (__builtin_available(macOS 27.0, *)) {
++    CFRunLoopTimerContext context = { .info = bar_manager };
++    bar_manager->menu_bar_clock = CFRunLoopTimerCreate(NULL,
++        CFAbsoluteTimeGetCurrent(), 1.0 / 30.0, 0, 0,
++        menu_bar_strip_poll, &context);
++    CFRunLoopAddTimer(CFRunLoopGetMain(), bar_manager->menu_bar_clock,
++                      kCFRunLoopCommonModes);
++  }
+@@ -1094,0 +1106,4 @@
++  if (bar_manager->menu_bar_clock) {
++    CFRunLoopTimerInvalidate(bar_manager->menu_bar_clock);
++    CFRelease(bar_manager->menu_bar_clock);
++  }
+--- /dev/null
++++ b/src/menu_bar_strip.h
+@@ -0,0 +1,45 @@
++#pragma once
++#include <CoreGraphics/CoreGraphics.h>
++#include <stdbool.h>
++
++#define MENU_BAR_REVEAL_STRIP 1
++#define MENU_BAR_SHOWN 2
++#define MENU_BAR_SIRI_SHOWN 4
++
++static inline unsigned menu_bar_strip_classify(CGRect bounds, int layer,
++                                               bool menu_bar_agent,
++                                               CGRect display) {
++  if (CGRectGetMinX(bounds) > CGRectGetMinX(display) + 1
++      || CGRectGetMaxX(bounds) < CGRectGetMaxX(display) - 1
++      || CGRectGetMinY(bounds) > CGRectGetMinY(display) + 1) return 0;
++
++  unsigned state = 0;
++  if (menu_bar_agent && layer == kCGMainMenuWindowLevel
++      && CGRectGetMaxY(bounds) > CGRectGetMinY(display) + 1)
++    state |= MENU_BAR_SHOWN;
++  if (menu_bar_agent && layer >= kCGStatusWindowLevel
++      && CGRectGetMinY(bounds) >= CGRectGetMinY(display) - 1
++      && bounds.size.height > 0 && bounds.size.height < display.size.height / 4)
++    state |= MENU_BAR_REVEAL_STRIP;
++  return state;
++}
++
++static inline bool menu_bar_strip_siri_visible(CGRect bounds, int layer,
++                                               bool siri, CGRect display) {
++  CGRect top = CGRectMake(CGRectGetMinX(display), CGRectGetMinY(display),
++                          display.size.width, 50);
++  return siri && layer >= kCGStatusWindowLevel
++      && !CGRectIsEmpty(bounds) && CGRectIntersectsRect(bounds, top);
++}
++
++static inline bool menu_bar_strip_should_raise(unsigned state) {
++  return (state & MENU_BAR_REVEAL_STRIP)
++      && !(state & (MENU_BAR_SHOWN | MENU_BAR_SIRI_SHOWN));
++}
++
++static inline bool menu_bar_strip_near_top(CGPoint pointer, CGRect display) {
++  return pointer.x >= CGRectGetMinX(display)
++      && pointer.x < CGRectGetMaxX(display)
++      && pointer.y >= CGRectGetMinY(display)
++      && pointer.y <= CGRectGetMinY(display) + 50;
++}
+--- /dev/null
++++ b/src/menu_bar_strip_poll.h
+@@ -0,0 +1,66 @@
++#pragma once
++#include "menu_bar_strip.h"
++
++static void menu_bar_strip_poll(CFRunLoopTimerRef timer, void* context) {
++  struct bar_manager* manager = context;
++  if (manager->sleeps || manager->frozen) {
++    CFRunLoopTimerSetNextFireDate(timer, CFAbsoluteTimeGetCurrent() + 0.1);
++    return;
++  }
++
++  CGEventRef event = CGEventCreate(NULL);
++  bool active = false;
++  if (event) {
++    CGPoint pointer = CGEventGetLocation(event);
++    for (uint32_t i = 0; i < manager->bar_count; ++i) {
++      struct bar* bar = manager->bars[i];
++      active |= bar->native_menu_shown || bar->siri_shown
++                || menu_bar_strip_near_top(pointer, CGDisplayBounds(bar->did));
++    }
++    CFRelease(event);
++  }
++
++  CFAbsoluteTime now = CFAbsoluteTimeGetCurrent();
++  if (active || now >= manager->menu_bar_next_scan) {
++    CFArrayRef windows = CGWindowListCopyWindowInfo(kCGWindowListOptionOnScreenOnly,
++                                                   kCGNullWindowID);
++    if (windows) {
++      for (uint32_t i = 0; i < manager->bar_count; ++i) {
++        struct bar* bar = manager->bars[i];
++        CGRect display = CGDisplayBounds(bar->did);
++        unsigned state = 0;
++        for (CFIndex j = 0; j < CFArrayGetCount(windows); ++j) {
++          CFDictionaryRef window = CFArrayGetValueAtIndex(windows, j);
++          CFNumberRef layer_value = CFDictionaryGetValue(window, kCGWindowLayer);
++          CFDictionaryRef bounds_value = CFDictionaryGetValue(window, kCGWindowBounds);
++          CFStringRef owner = CFDictionaryGetValue(window, kCGWindowOwnerName);
++          int layer = 0;
++          CGRect bounds;
++          if (!layer_value || !bounds_value
++              || !CFNumberGetValue(layer_value, kCFNumberIntType, &layer)
++              || !CGRectMakeWithDictionaryRepresentation(bounds_value, &bounds))
++            continue;
++          bool agent = owner && CFEqual(owner, CFSTR("MenuBarAgent"));
++          state |= menu_bar_strip_classify(bounds, layer, agent, display);
++          bool siri = owner && CFEqual(owner, CFSTR("Siri"));
++          if (menu_bar_strip_siri_visible(bounds, layer, siri, display))
++            state |= MENU_BAR_SIRI_SHOWN;
++        }
++
++        bar->native_menu_shown = (state & MENU_BAR_SHOWN) != 0;
++        bar->siri_shown = (state & MENU_BAR_SIRI_SHOWN) != 0;
++        bool raised = manager->position == POSITION_TOP
++                      && menu_bar_strip_should_raise(state);
++        if (raised != bar->menu_bar_raised) {
++          bar->menu_bar_raised = raised;
++          bar_order_item_windows(bar);
++        }
++        active |= bar->native_menu_shown || bar->siri_shown;
++      }
++      CFRelease(windows);
++      windows_unfreeze();
++      manager->menu_bar_next_scan = now + 0.1;
++    }
++  }
++  CFRunLoopTimerSetNextFireDate(timer, now + (active ? 1.0 / 30.0 : 0.1));
++}
