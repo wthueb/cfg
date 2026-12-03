@@ -20,13 +20,13 @@ in
         nixfmt
         postman
         spotify
-        thunderbird-esr-bin
       ]
       ++ lib.optionals cfg.personal [
         brave
         element-desktop
         firefox-bin
         plezy
+        thunderbird-esr-bin
         vesktop
         winbox
       ];
