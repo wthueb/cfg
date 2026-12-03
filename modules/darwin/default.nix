@@ -59,8 +59,6 @@ in
     '';
 
     defaults = {
-      controlcenter.BatteryShowPercentage = true;
-
       dock = {
         autohide = true;
         minimize-to-application = true;
@@ -75,38 +73,9 @@ in
         wvous-br-corner = 1; # disabled
       };
 
-      finder = {
-        AppleShowAllExtensions = true;
-        ShowPathbar = true;
-        FXEnableExtensionChangeWarning = false;
-      };
-
       loginwindow.GuestEnabled = false;
-      trackpad.Clicking = true;
-
-      NSGlobalDomain = {
-        _HIHideMenuBar = true;
-
-        AppleInterfaceStyle = "Dark";
-
-        KeyRepeat = 2;
-        InitialKeyRepeat = 25;
-
-        "com.apple.swipescrolldirection" = false; # disable "natural" scrolling
-
-        NSAutomaticSpellingCorrectionEnabled = false;
-        NSAutomaticCapitalizationEnabled = false;
-        NSAutomaticPeriodSubstitutionEnabled = false;
-      };
 
       CustomSystemPreferences = {
-        NSGlobalDomain.SLSMenuBarUseBlurredAppearance = true;
-
-        "com.apple.desktopservices" = {
-          DSDontWriteNetworkStores = true;
-          DSDontWriteUSBStores = true;
-        };
-
         "/Library/Preferences/com.apple.iokit.AmbientLightSensor"."Automatic Display Enabled" = false;
       };
     };
