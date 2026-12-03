@@ -4,7 +4,6 @@
   "packages": [
     "npm:pi-catppuccin-tui",
     "npm:pi-mcp-adapter",
-    "npm:pi-meridian-extension",
     "npm:pi-subagents",
     "npm:pi-vim",
     "npm:pi-web-access",

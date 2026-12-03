@@ -1,10 +1,4 @@
-{
-  self,
-  lib,
-  pkgs,
-  username,
-  ...
-}:
+{ self, lib, ... }:
 {
   wthueb = {
     appStore.enable = false;
@@ -18,7 +12,7 @@
     security.tcc.enable = lib.mkForce false;
   };
 
-  home-manager.users.${username}.wthueb.services.thaw.package = pkgs.thaw2;
+  homebrew.brews = [ "sf" ];
 
   system = {
     configurationRevision = self.rev or self.dirtyRev or null;
