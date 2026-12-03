@@ -27,6 +27,8 @@ in
     (lib.mkIf (cfg.enable && pkgs.stdenv.isDarwin) {
       home.packages = [ cfg.package ];
 
+      targets.darwin.defaults."com.raycast.macos".DisableAutomaticUpdates = true;
+
       launchd.agents.raycast = {
         enable = true;
         config = {
