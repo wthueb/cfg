@@ -57,6 +57,7 @@ in
     defaults.dock = {
       persistent-apps =
         let
+          braveApps = "${home.home.homeDirectory}/Applications/Brave Browser Apps.localized";
           hmApps = "${home.home.homeDirectory}/${home.targets.darwin.copyApps.directory}";
         in
         [
@@ -64,8 +65,9 @@ in
           "${hmApps}/Thunderbird.app"
           "/System/Applications/Messages.app"
           "${hmApps}/Vesktop.app"
-          "${hmApps}/Spotify.app"
+          "${braveApps}/Google Calendar.app"
           "${hmApps}/WezTerm.app"
+          "${hmApps}/Spotify.app"
           "${hmApps}/Plezy.app"
         ];
       persistent-others = [ ];
