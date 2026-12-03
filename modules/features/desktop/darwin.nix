@@ -19,6 +19,30 @@ in
   ];
 
   config = lib.mkIf cfg.enable {
+    home-manager.users.${config.system.primaryUser}.programs.wezterm.package = pkgs.symlinkJoin {
+      name = "wezterm-gui-path-${pkgs.wezterm.version}";
+      paths = [ pkgs.wezterm ];
+      nativeBuildInputs = [
+        pkgs.makeBinaryWrapper
+        pkgs.rcodesign
+      ];
+      postBuild = ''
+        app="$out/Applications/WezTerm.app"
+        rm -rf "$app"
+        cp -R ${pkgs.wezterm}/Applications/WezTerm.app "$app"
+        chmod -R u+w "$app"
+
+        wrapProgram "$app/Contents/MacOS/wezterm-gui" \
+          --prefix PATH : ${lib.escapeShellArg config.launchd.user.envVariables.PATH}
+        rcodesign sign "$app"
+
+        for executable in wezterm wezterm-gui wezterm-mux-server strip-ansi-escapes; do
+          ln -sfn "$app/Contents/MacOS/$executable" "$out/bin/$executable"
+        done
+      '';
+      inherit (pkgs.wezterm) meta;
+    };
+
     wthueb.security.tcc =
       let
         weztermPackage = config.home-manager.users.${config.system.primaryUser}.programs.wezterm.package;
