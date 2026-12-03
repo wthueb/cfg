@@ -1,4 +1,10 @@
-{ self, lib, ... }:
+{
+  self,
+  lib,
+  pkgs,
+  username,
+  ...
+}:
 {
   wthueb = {
     appStore.enable = false;
@@ -11,6 +17,8 @@
     keyboard.enable = true;
     security.tcc.enable = lib.mkForce false;
   };
+
+  home-manager.users.${username}.wthueb.services.thaw.package = pkgs.thaw2;
 
   system = {
     configurationRevision = self.rev or self.dirtyRev or null;
