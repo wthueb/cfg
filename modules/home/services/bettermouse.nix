@@ -1,0 +1,42 @@
+{
+  config,
+  pkgs,
+  lib,
+  ...
+}:
+let
+  cfg = config.wthueb.services.bettermouse;
+  logPath = "${config.home.homeDirectory}/Library/Logs/bettermouse.log";
+in
+{
+  options.wthueb.services.bettermouse = {
+    enable = lib.mkEnableOption "BetterMouse mouse customization";
+
+    package = lib.mkPackageOption pkgs "bettermouse" { };
+  };
+
+  config = lib.mkMerge [
+    {
+      assertions = [
+        {
+          assertion = !cfg.enable || pkgs.stdenv.isDarwin;
+          message = "wthueb.services.bettermouse is only supported on macOS";
+        }
+      ];
+    }
+    (lib.mkIf (cfg.enable && pkgs.stdenv.isDarwin) {
+      home.packages = [ cfg.package ];
+
+      launchd.agents.bettermouse = {
+        enable = true;
+        config = {
+          Program = "${cfg.package}/Applications/BetterMouse.app/Contents/MacOS/BetterMouse";
+          RunAtLoad = true;
+          KeepAlive = true;
+          StandardOutPath = logPath;
+          StandardErrorPath = logPath;
+        };
+      };
+    })
+  ];
+}

@@ -5,6 +5,8 @@
 }:
 {
   config = lib.mkIf pkgs.stdenv.isDarwin {
+    wthueb.services.bettermouse.enable = true;
+
     targets.darwin = {
       defaults = {
         NSGlobalDomain = {
