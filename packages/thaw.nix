@@ -2,15 +2,16 @@
   lib,
   stdenvNoCC,
   fetchurl,
+  nix-update-script,
   unzip,
 }:
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "thaw";
-  version = "3.0.0-alpha.17";
+  version = "3.0.0-rc.1";
 
   src = fetchurl {
     url = "https://github.com/thaw-app/Thaw/releases/download/${finalAttrs.version}/Thaw_${finalAttrs.version}.zip";
-    hash = "sha256-aWP8UJmWqUc4XbreAai9inGL8rQESyWG56oOaetmuVA=";
+    hash = "sha256-SlgbIo/za1puwNkg9Ssobp90VmVpuO4OBGM8WIan+C8=";
   };
 
   sourceRoot = ".";
@@ -25,6 +26,15 @@ stdenvNoCC.mkDerivation (finalAttrs: {
     cp -r Thaw.app "$out/Applications/"
     runHook postInstall
   '';
+
+  passthru.updateScript = nix-update-script {
+    attrPath = "thaw";
+    extraArgs = [
+      "--flake"
+      "--version=unstable"
+      "--version-regex=^([0-9]+[.][0-9]+[.][0-9]+(?:-.*)?)$"
+    ];
+  };
 
   meta = {
     description = "Menu bar manager for macOS";
