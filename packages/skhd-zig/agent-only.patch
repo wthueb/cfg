@@ -45,22 +45,25 @@
  
      // `zig build grabber-app` — build the grabber binary, wrap it in
      // skhd-grabber-dev.app, and code-sign with the local dev cert.
-@@ -418,30 +400,6 @@
-     const test_step = b.step("test", "Run unit tests");
-     test_step.dependOn(&check_constants_cmd.step);
+@@ -427,36 +409,6 @@
+     const test_grabber_step = b.step("test-grabber", "Run grabber dispatcher and module tests");
+     test_grabber_step.dependOn(&run_grabber_tests.step);
  
 -    // Benchmark executable
 -    const bench_mod = b.createModule(.{
 -        .root_source_file = b.path("src/benchmark.zig"),
 -        .target = target,
--        .optimize = .ReleaseFast,
+-        .optimize = .fast,
 -    });
 -    linkAgentFrameworks(b, bench_mod);
 -    addVersionImport(b, bench_mod);
+-    addGrabberPlistImports(b, bench_mod);
+-    bench_mod.addOptions("build_options", exe_options);
+-    bench_mod.addImport("grabber_protocol", grabber_protocol_mod);
 -
 -    const zbench = b.dependency("zbench", .{
 -        .target = target,
--        .optimize = .ReleaseFast,
+-        .optimize = .fast,
 -    });
 -    bench_mod.addImport("zbench", zbench.module("zbench"));
 -
@@ -69,6 +72,9 @@
 -        .root_module = bench_mod,
 -    });
 -
+-    const build_bench_step = b.step("build-bench", "Build benchmarks without running them");
+-    build_bench_step.dependOn(&bench_exe.step);
+-
 -    const bench_cmd = b.addRunArtifact(bench_exe);
 -    const bench_step = b.step("bench", "Run benchmarks");
 -    bench_step.dependOn(&bench_cmd.step);
@@ -76,13 +82,13 @@
      // Allocation tracking executable. Goes through the same dev .app + sign
      // path as `zig build run` so TCC's accessibility grant covers it — bare
      // Mach-O can't be granted on Tahoe. Same skhd-dev-cert + bundle id, so
-@@ -464,7 +422,7 @@
+@@ -479,7 +431,7 @@
          .name = "skhd-alloc",
          .root_module = alloc_mod,
      });
 -    b.installArtifact(alloc_exe);
 +
-     const installed_alloc_exe = b.getInstallPath(.bin, alloc_exe.name);
+     const installed_alloc_exe = b.graph.path(.install_bin, alloc_exe.name);
  
      const alloc_app_cmd = b.addSystemCommand(&[_][]const u8{
 --- a/build.zig.zon
@@ -93,8 +99,8 @@
      // internet connectivity.
 -    .dependencies = .{
 -        .zbench = .{
--            .url = "https://github.com/hendriknielaender/zbench/archive/refs/tags/v0.13.0.tar.gz",
--            .hash = "zbench-0.13.0-YTdc7xVBAQCCMC-IdLLuotBeiNNNm8k9Pi2V4VYqrwfI",
+-            .url = "https://github.com/hendriknielaender/zbench/archive/refs/tags/v0.15.0.tar.gz",
+-            .hash = "zbench-0.15.0-YTdc77dOAQAb4XlsyLbAG1h5Jtcl4jtVhiTKL-16vTfo",
 -        },
 -    },
 +    .dependencies = .{},

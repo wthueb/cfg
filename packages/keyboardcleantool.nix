@@ -5,16 +5,17 @@
   unzip,
   curl,
   jq,
+  gnused,
   nix-update,
   writeShellApplication,
 }:
 stdenvNoCC.mkDerivation {
   pname = "keyboardcleantool";
-  version = "8.3";
+  version = "9.0";
 
   src = fetchurl {
-    url = "https://folivora.ai/releases/KeyboardCleanTool-8.3.zip";
-    hash = "sha256-E+KgYSIGJjkrJTq0FQCHGsm9obklmNejB3tIOWAlbJM=";
+    url = "https://folivora.ai/releases/KeyboardCleanTool9.zip";
+    hash = "sha256-xWzZ+2KPEVyBC9jOluORf2YP2GWHMFqRcosTRIF1Rsw=";
   };
 
   sourceRoot = ".";
@@ -34,12 +35,17 @@ stdenvNoCC.mkDerivation {
     runtimeInputs = [
       curl
       jq
+      gnused
       nix-update
     ];
     text = ''
-      version=$(curl --fail --silent --show-error https://formulae.brew.sh/api/cask/keyboardcleantool.json \
-        | jq --exit-status --raw-output '.version')
-      nix-update --flake --version "$version" keyboardcleantool
+      metadata=$(curl --fail --silent --show-error https://formulae.brew.sh/api/cask/keyboardcleantool.json)
+      version=$(jq --exit-status --raw-output '.version' <<< "$metadata")
+      url=$(jq --exit-status --raw-output '.url | select(type == "string" and startswith("https://")) | @json' <<< "$metadata" \
+        | sed 's/[\\&|]/\\&/g')
+      nix-update --flake --version "$version" --no-src keyboardcleantool
+      sed -i "s|^    url = .*;|    url = $url;|" packages/keyboardcleantool.nix
+      nix-update --flake --version=skip keyboardcleantool
     '';
   });
 

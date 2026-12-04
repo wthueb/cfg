@@ -21,6 +21,7 @@
         starship
         wezterm
         yabai
+        zig_0_17
         ;
     }
   )

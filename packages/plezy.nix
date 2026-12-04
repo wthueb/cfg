@@ -3,6 +3,10 @@
   stdenvNoCC,
   fetchurl,
   _7zz,
+  curl,
+  jq,
+  nix-update,
+  writeShellApplication,
 }:
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "plezy";
@@ -29,6 +33,26 @@ stdenvNoCC.mkDerivation (finalAttrs: {
     cp -R Plezy.app "$out/Applications/"
     runHook postInstall
   '';
+
+  passthru.updateScript = lib.getExe (writeShellApplication {
+    name = "update-plezy";
+    runtimeInputs = [
+      curl
+      jq
+      nix-update
+    ];
+    text = ''
+      version=$(curl --fail --location --silent --show-error 'https://api.github.com/repos/edde746/plezy/releases?per_page=100' \
+        | jq --exit-status --raw-output '
+            [.[] | select(.draft | not)
+              | select(any(.assets[]; .name == "plezy-macos.dmg"))]
+            | max_by(.published_at)
+            | .tag_name // error("No published macOS release found")
+          ')
+      nix-update --flake --version "$version" --no-src plezy
+      nix-update --flake --version=skip plezy
+    '';
+  });
 
   meta = {
     description = "Native client for Plex, Jellyfin, and Emby";
