@@ -65,6 +65,7 @@
 
   wthueb.services.ddclient = {
     enable = true;
+    secretsFile = ./secrets-ddclient.yaml;
     zones = [
       "wi1.xyz"
       "willsplex.com"

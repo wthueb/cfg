@@ -12,27 +12,24 @@ keys:
   - &home_nate age196svzwnwddg64s442l5lhf6fdg8pp54evw06cq9xn7fglsg4cqqsa4cx4x
 
 creation_rules:
-  - path_regex: ^secrets/[^/]+\.(yaml|json|env|ini)$
+  - path_regex: ^secrets/users\.yaml$
     key_groups:
     - age:
       - *admin_wil
-      - *server_wil-mac
-      - *server_mbk
       - *server_ida
+      - *server_mbk
       - *server_minecraft
       - *server_shell
       - *server_transcoder
 
-  - path_regex: ^secrets/filebot.psm$
+  - path_regex: ^secrets/filebot\.psm$
     key_groups:
     - age:
       - *admin_wil
-      - *server_wil-mac
-      - *home_wil-mac
-      - *server_mbk
-      - *home_mbk
       - *home_drake
+      - *home_mbk
       - *home_nate
+      - *home_wil-mac
 
   - path_regex: ^hosts/mbk/(.*/)?secrets(-\w+)?\.yaml$
     key_groups:

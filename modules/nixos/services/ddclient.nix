@@ -5,6 +5,10 @@ in
 {
   options.wthueb.services.ddclient = {
     enable = lib.mkEnableOption "ddclient with SOPS-backed Cloudflare updates";
+    secretsFile = lib.mkOption {
+      type = lib.types.path;
+      description = "SOPS file containing the Cloudflare token for ddclient.";
+    };
     zones = lib.mkOption {
       type = lib.types.listOf lib.types.str;
       description = "Cloudflare zones whose apex record ddclient updates.";
@@ -24,7 +28,7 @@ in
     };
     users.groups.ddclient = { };
 
-    sops.secrets.cloudflare-token = { };
+    sops.secrets.cloudflare-token.sopsFile = cfg.secretsFile;
     sops.templates."ddclient.conf".content = ''
       cache=/var/lib/ddclient/ddclient.cache
       foreground=yes

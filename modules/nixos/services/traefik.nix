@@ -6,7 +6,13 @@ in
 {
   options.wthueb.services.traefik = {
     enable = lib.mkEnableOption "Traefik with optional Prometheus metrics";
-    cloudflareAcme.enable = lib.mkEnableOption "SOPS-backed Cloudflare ACME credentials";
+    cloudflareAcme = {
+      enable = lib.mkEnableOption "SOPS-backed Cloudflare ACME credentials";
+      secretsFile = lib.mkOption {
+        type = lib.types.path;
+        description = "SOPS file containing the Cloudflare token and ACME email for Traefik.";
+      };
+    };
     metrics.port = lib.mkOption {
       type = lib.types.nullOr (lib.types.ints.between 1 65535);
       default = null;
@@ -40,8 +46,8 @@ in
         services.traefik.environmentFiles = [ config.sops.templates."traefik.env".path ];
 
         sops.secrets = {
-          cloudflare-token = { };
-          acme-email = { };
+          cloudflare-token.sopsFile = cfg.cloudflareAcme.secretsFile;
+          acme-email.sopsFile = cfg.cloudflareAcme.secretsFile;
         };
 
         sops.templates."traefik.env" = {

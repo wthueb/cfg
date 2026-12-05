@@ -7,7 +7,10 @@
 {
   wthueb.services.traefik = {
     enable = true;
-    cloudflareAcme.enable = true;
+    cloudflareAcme = {
+      enable = true;
+      secretsFile = ./secrets-traefik.yaml;
+    };
     metrics.port = 8082;
   };
 
