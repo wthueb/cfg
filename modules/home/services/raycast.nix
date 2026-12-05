@@ -6,6 +6,7 @@
 }:
 let
   cfg = config.wthueb.services.raycast;
+  app = "${cfg.package}/Applications/Raycast.app";
   logPath = "${config.home.homeDirectory}/Library/Logs/raycast.log";
 in
 {
@@ -27,12 +28,24 @@ in
     (lib.mkIf (cfg.enable && pkgs.stdenv.isDarwin) {
       home.packages = [ cfg.package ];
 
+      wthueb.security.tcc.permissions =
+        let
+          raycast = {
+            client = app;
+            bundleIdentifier = "com.raycast.macos";
+          };
+        in
+        {
+          accessibility = [ raycast ];
+          calendar = [ raycast ];
+        };
+
       targets.darwin.defaults."com.raycast.macos".DisableAutomaticUpdates = true;
 
       launchd.agents.raycast = {
         enable = true;
         config = {
-          Program = "${cfg.package}/Applications/Raycast.app/Contents/MacOS/Raycast";
+          Program = "${app}/Contents/MacOS/Raycast";
           RunAtLoad = true;
           KeepAlive.SuccessfulExit = false;
           StandardOutPath = logPath;

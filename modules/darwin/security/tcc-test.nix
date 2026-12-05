@@ -1,4 +1,21 @@
 { pkgs, tccManager }:
+let
+  bundle = pkgs.runCommand "tcc-test-bundle" { nativeBuildInputs = [ pkgs.rcodesign ]; } ''
+    app="$out/Test.app"
+    mkdir -p "$app/Contents/MacOS"
+    cp ${pkgs.hello}/bin/hello "$app/Contents/MacOS/hello"
+    chmod u+w "$app/Contents/MacOS/hello"
+    cat >"$app/Contents/Info.plist" <<'PLIST'
+    <?xml version="1.0" encoding="UTF-8"?>
+    <plist version="1.0"><dict>
+      <key>CFBundleIdentifier</key><string>com.example.tcc-test</string>
+      <key>CFBundleExecutable</key><string>hello</string>
+      <key>CFBundlePackageType</key><string>APPL</string>
+    </dict></plist>
+    PLIST
+    rcodesign sign "$app"
+  '';
+in
 pkgs.runCommand "tcc-manager-test"
   {
     nativeBuildInputs = [
@@ -117,6 +134,29 @@ pkgs.runCommand "tcc-manager-test"
           "identifier": "com.apple.systemevents",
           "path": "/System/Library/CoreServices/System Events.app"
         }
+      },
+      {
+        "scope": "system",
+        "service": "kTCCServiceScreenCapture",
+        "client": "${bundle}/Test.app",
+        "bundleIdentifier": "com.example.tcc-test",
+        "authReason": 4,
+        "flags": 0,
+        "indirectType": 0,
+        "indirectObject": null
+      },
+      {
+        "scope": "user",
+        "service": "kTCCServiceAppleEvents",
+        "client": "${bundle}/Test.app",
+        "bundleIdentifier": "com.example.tcc-test",
+        "authReason": 3,
+        "flags": null,
+        "indirectType": 0,
+        "indirectObject": {
+          "identifier": "com.apple.systemevents",
+          "path": "/System/Library/CoreServices/System Events.app"
+        }
       }
     ]
     JSON
@@ -126,6 +166,7 @@ pkgs.runCommand "tcc-manager-test"
     ${pkgs.coreutils}
     ${pkgs.hello}
     ${pkgs.runtimeShellPackage}
+    ${bundle}
     ROOTS
 
     globalDisabled="$fixtureDir/csr-global-disabled"
@@ -184,10 +225,23 @@ pkgs.runCommand "tcc-manager-test"
       exit 1
     fi
 
-    systemNonNixBefore=$(sqlite3 "$systemDb" \
-      "SELECT quote(service || '|' || client || '|' || client_type || '|' || auth_value || '|' || auth_reason || '|' || hex(csreq)) FROM access WHERE client NOT GLOB '/nix/store/*' ORDER BY client;")
-    userNonNixBefore=$(sqlite3 "$userDb" \
-      "SELECT quote(service || '|' || client || '|' || client_type || '|' || auth_value || '|' || auth_reason || '|' || hex(csreq)) FROM access WHERE client NOT GLOB '/nix/store/*' ORDER BY client;")
+    wrongBundleManifest="$fixtureDir/wrong-bundle-manifest.json"
+    jq 'map(if .bundleIdentifier then .bundleIdentifier = "com.example.wrong" else . end)' \
+      "$manifest" >"$wrongBundleManifest"
+    if failureOutput=$(nix-tcc-manager check "''${managerArgs[@]}" --manifest "$wrongBundleManifest" \
+      --csr-status-file "$customDisabled" 2>&1); then
+      echo 'mismatched bundle identifier unexpectedly passed preflight' >&2
+      exit 1
+    fi
+    grep -Fq 'code signing identifier mismatch' <<<"$failureOutput"
+    [[ "$(sha256sum "$systemDb")" == "$initialSystemHash" ]]
+    [[ "$(sha256sum "$userDb")" == "$initialUserHash" ]]
+
+    unmanagedRows() {
+      sqlite3 "$1" "SELECT quote(service || '|' || client || '|' || client_type || '|' || auth_value || '|' || auth_reason || '|' || hex(csreq)) FROM access WHERE client NOT GLOB '/nix/store/*' AND client != 'com.example.tcc-test' ORDER BY client;"
+    }
+    systemNonNixBefore=$(unmanagedRows "$systemDb")
+    userNonNixBefore=$(unmanagedRows "$userDb")
 
     nix-tcc-manager apply \
       "''${managerArgs[@]}" \
@@ -203,10 +257,12 @@ pkgs.runCommand "tcc-manager-test"
     [[ "$(sqlite3 "$userDb" "SELECT count(*) FROM access WHERE client = '$desiredClient' AND service = 'kTCCServicePhotos' AND flags = 16 AND length(csreq) > 0;")" == 1 ]]
     [[ "$(sqlite3 "$userDb" "SELECT count(*) FROM access WHERE client = '$desiredClient' AND service = 'kTCCServiceAppleEvents' AND indirect_object_identifier = 'com.apple.systemevents' AND length(indirect_object_code_identity) > 0;")" == 1 ]]
 
-    systemNonNixAfter=$(sqlite3 "$systemDb" \
-      "SELECT quote(service || '|' || client || '|' || client_type || '|' || auth_value || '|' || auth_reason || '|' || hex(csreq)) FROM access WHERE client NOT GLOB '/nix/store/*' ORDER BY client;")
-    userNonNixAfter=$(sqlite3 "$userDb" \
-      "SELECT quote(service || '|' || client || '|' || client_type || '|' || auth_value || '|' || auth_reason || '|' || hex(csreq)) FROM access WHERE client NOT GLOB '/nix/store/*' ORDER BY client;")
+    [[ "$(sqlite3 "$systemDb" "SELECT count(*) FROM access WHERE client = 'com.example.tcc-test' AND client_type = 0 AND service = 'kTCCServiceScreenCapture' AND auth_value = 2 AND length(csreq) > 0 AND last_reminded > 0;")" == 1 ]]
+    [[ "$(sqlite3 "$userDb" "SELECT count(*) FROM access WHERE client = 'com.example.tcc-test' AND client_type = 0 AND service = 'kTCCServiceAppleEvents' AND auth_value = 2 AND indirect_object_identifier = 'com.apple.systemevents' AND length(csreq) > 0 AND length(indirect_object_code_identity) > 0;")" == 1 ]]
+    sqlite3 "$systemDb" "UPDATE access SET last_reminded = 123 WHERE client = 'com.example.tcc-test';"
+
+    systemNonNixAfter=$(unmanagedRows "$systemDb")
+    userNonNixAfter=$(unmanagedRows "$userDb")
     [[ "$systemNonNixAfter" == "$systemNonNixBefore" ]]
     [[ "$userNonNixAfter" == "$userNonNixBefore" ]]
     [[ "$(sqlite3 "$systemDb" 'PRAGMA quick_check;')" == ok ]]
@@ -218,6 +274,7 @@ pkgs.runCommand "tcc-manager-test"
       --csr-status-file "$customDisabled" \
       --no-reload)
     grep -Fq 'TCC reconciliation changed 0 row(s)' <<<"$secondRun"
+    [[ "$(sqlite3 "$systemDb" "SELECT last_reminded FROM access WHERE client = 'com.example.tcc-test';")" == 123 ]]
 
     legacyDb="$fixtureDir/home/Library/Application Support/com.apple.TCC/TCC.db"
     protectedDb="$fixtureDir/ProtectedSystem/E2621231-AF40-4B32-BB71-C20E446B9704/Data/Library/Application Support/com.apple.TCC/TCC.db"

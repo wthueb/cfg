@@ -6,10 +6,15 @@
 }:
 let
   cfg = config.wthueb.desktop;
+  yabai = pkgs.yabai;
   logPath = "${config.users.users.${config.system.primaryUser}.home}/Library/Logs/yabai.log";
 in
 {
   config = lib.mkIf cfg.enable {
+    wthueb.security.tcc.permissions.accessibility = lib.mkIf config.services.yabai.enable [
+      (lib.getExe yabai)
+    ];
+
     services.yabai = {
       enable = true;
 
@@ -25,12 +30,12 @@ in
         in
         pkgs.symlinkJoin {
           name = "yabai";
-          paths = [ pkgs.yabai ];
+          paths = [ yabai ];
           nativeBuildInputs = [ pkgs.makeWrapper ];
           postBuild = ''
             wrapProgram $out/bin/yabai ${lib.escapeShellArgs makeWrapperArgs}
           '';
-          inherit (pkgs.yabai) meta;
+          inherit (yabai) meta;
         };
 
       enableScriptingAddition = true;

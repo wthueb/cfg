@@ -5,43 +5,7 @@
   ...
 }:
 let
-  inherit (lib)
-    mkOption
-    types
-    ;
-
   cfg = config.wthueb.security.tcc;
-
-  indirectObjectType = types.submodule {
-    options = {
-      identifier = mkOption {
-        type = types.str;
-        description = "Bundle identifier of the Apple Events target.";
-      };
-
-      path = mkOption {
-        type = types.str;
-        description = "Path used to derive the Apple Events target's code requirement.";
-      };
-    };
-  };
-
-  permissionEntryType = types.submodule {
-    options = {
-      client = mkOption {
-        type = types.str;
-        description = "Executable whose canonical path must resolve into /nix/store.";
-      };
-
-      indirectObject = mkOption {
-        type = types.nullOr indirectObjectType;
-        default = null;
-        description = "Required Apple Events target; invalid for other permissions.";
-      };
-    };
-  };
-
-  permissionValueType = types.coercedTo types.str (client: { inherit client; }) permissionEntryType;
 
   serviceSpecs = {
     accessibility = {
@@ -79,6 +43,41 @@ let
       flags = 0;
       indirectType = null;
     };
+    screenCapture = {
+      scope = "system";
+      service = "kTCCServiceScreenCapture";
+      authReason = 4;
+      flags = 0;
+      indirectType = 0;
+    };
+    camera = {
+      scope = "user";
+      service = "kTCCServiceCamera";
+      authReason = 2;
+      flags = 0;
+      indirectType = null;
+    };
+    bluetooth = {
+      scope = "user";
+      service = "kTCCServiceBluetoothAlways";
+      authReason = 2;
+      flags = 0;
+      indirectType = null;
+    };
+    calendar = {
+      scope = "user";
+      service = "kTCCServiceCalendar";
+      authReason = 2;
+      flags = 16;
+      indirectType = null;
+    };
+    webBrowserPublicKeyCredential = {
+      scope = "user";
+      service = "kTCCServiceWebBrowserPublicKeyCredential";
+      authReason = 2;
+      flags = 0;
+      indirectType = null;
+    };
     appleEvents = {
       scope = "user";
       service = "kTCCServiceAppleEvents";
@@ -101,7 +100,7 @@ let
         entry:
         serviceSpecs.${name}
         // {
-          inherit (entry) client indirectObject;
+          inherit (entry) client bundleIdentifier indirectObject;
         }
       ) entries
     ) knownPermissions
@@ -117,6 +116,11 @@ let
       );
 
   primaryUser = config.system.primaryUser;
+  homePermissions =
+    if primaryUser == null then
+      { }
+    else
+      config.home-manager.users.${primaryUser}.wthueb.security.tcc.permissions or { };
 
   manifest = pkgs.writeText "nix-tcc-manifest.json" (builtins.toJSON expandedEntries);
   manager = pkgs.writeShellApplication {
@@ -143,21 +147,18 @@ let
 in
 {
   options.wthueb.security.tcc = {
-    enable = lib.mkEnableOption "declarative TCC permissions for Nix store executables";
+    enable = lib.mkEnableOption "declarative TCC permissions for Nix store executables and app bundles";
 
-    permissions = mkOption {
-      type = types.attrsOf (types.listOf permissionValueType);
-      default = { };
-      description = ''
-        TCC permission entries keyed by accessibility, inputMonitoring, contacts,
-        photos, microphone, or appleEvents. Simple entries may be executable paths;
-        Apple Events entries must also declare an indirectObject.
-      '';
-    };
+    permissions = import ../../../lib/tcc-permissions.nix { inherit lib; };
   };
 
   config = lib.mkMerge [
     {
+      wthueb.security.tcc = {
+        enable = lib.mkDefault (cfg.permissions != { });
+        permissions = homePermissions;
+      };
+
       assertions = [
         {
           assertion = !cfg.enable || primaryUser != null;

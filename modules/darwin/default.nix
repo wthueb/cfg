@@ -6,6 +6,7 @@
   ...
 }:
 let
+  home = config.home-manager.users.${config.system.primaryUser}.home;
   logPath = name: "${config.users.users.${config.system.primaryUser}.home}/Library/Logs/${name}.log";
 in
 {
@@ -32,11 +33,15 @@ in
   };
 
   programs.bash.enable = true;
+  wthueb.security.tcc.permissions =
+    lib.mkIf (config.programs.bash.enable && config.wthueb.desktop.enable)
+      {
+        accessibility = [ pkgs.runtimeShell ];
+        contacts = [ pkgs.runtimeShell ];
+      };
 
   environment.etc."ssh/sshd_config.d/150-login-path.conf".text =
     let
-      home = config.home-manager.users.${config.system.primaryUser}.home;
-
       path = lib.concatStringsSep ":" (home.sessionPath ++ [ config.environment.systemPath ]);
 
       # environment.systemPath holds literal $HOME/$USER which SetEnv doesn't expand
@@ -94,7 +99,7 @@ in
   };
 
   launchd.user.envVariables.PATH = [
-    "/etc/profiles/per-user/${config.system.primaryUser}/bin"
+    "${home.profileDirectory}/bin"
     "/run/current-system/sw/bin"
     "/usr/local/bin"
     "/usr/bin"

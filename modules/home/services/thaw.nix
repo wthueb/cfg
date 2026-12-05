@@ -6,6 +6,7 @@
 }:
 let
   cfg = config.wthueb.services.thaw;
+  app = "${cfg.package}/Applications/Thaw.app";
   logPath = "${config.home.homeDirectory}/Library/Logs/thaw.log";
 in
 {
@@ -30,13 +31,25 @@ in
       launchd.agents.thaw = {
         enable = true;
         config = {
-          Program = "${cfg.package}/Applications/Thaw.app/Contents/MacOS/Thaw";
+          Program = "${app}/Contents/MacOS/Thaw";
           RunAtLoad = true;
           KeepAlive = true;
           StandardOutPath = logPath;
           StandardErrorPath = logPath;
         };
       };
+
+      wthueb.security.tcc.permissions =
+        let
+          thaw = {
+            client = app;
+            bundleIdentifier = "com.stonerl.Thaw";
+          };
+        in
+        {
+          accessibility = [ thaw ];
+          screenCapture = [ thaw ];
+        };
     })
   ];
 }

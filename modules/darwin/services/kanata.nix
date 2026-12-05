@@ -134,5 +134,14 @@ in
         touch "$out"
       '';
     };
+
+    wthueb.security.tcc.permissions =
+      let
+        exe = lib.getExe kanata;
+      in
+      {
+        accessibility = [ exe ];
+        inputMonitoring = [ exe ];
+      };
   };
 }

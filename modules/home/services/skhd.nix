@@ -6,6 +6,7 @@
 }:
 let
   cfg = config.wthueb.services.skhd;
+  exe = lib.getExe cfg.package;
   home = config.home.homeDirectory;
   configuration = pkgs.writeText "skhdrc" cfg.config;
 in
@@ -53,6 +54,11 @@ in
     (lib.mkIf (cfg.enable && pkgs.stdenv.isDarwin) {
       xdg.configFile."skhd/skhdrc".source = configuration;
 
+      wthueb.security.tcc.permissions = {
+        accessibility = [ exe ];
+        inputMonitoring = [ exe ];
+      };
+
       launchd.agents.skhd = {
         enable = true;
         config = {
@@ -64,7 +70,7 @@ in
           }
           // cfg.environment;
           ProgramArguments = [
-            (lib.getExe cfg.package)
+            exe
             "--config"
             (toString configuration)
           ];

@@ -31,6 +31,20 @@ in
         winbox
       ];
 
+    wthueb.security.tcc.permissions = lib.mkIf (cfg.personal && pkgs.stdenv.isDarwin) (
+      let
+        brave = {
+          client = "${pkgs.brave}/Applications/Brave Browser.app";
+          bundleIdentifier = "com.brave.Browser";
+        };
+      in
+      {
+        camera = [ brave ];
+        microphone = [ brave ];
+        webBrowserPublicKeyCredential = [ brave ];
+      }
+    );
+
     fonts.fontconfig.enable = true;
 
     programs.wezterm.enable = true;

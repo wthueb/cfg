@@ -6,6 +6,7 @@
 }:
 let
   cfg = config.wthueb.services.bettermouse;
+  app = "${cfg.package}/Applications/BetterMouse.app";
   logPath = "${config.home.homeDirectory}/Library/Logs/bettermouse.log";
 in
 {
@@ -27,10 +28,22 @@ in
     (lib.mkIf (cfg.enable && pkgs.stdenv.isDarwin) {
       home.packages = [ cfg.package ];
 
+      wthueb.security.tcc.permissions =
+        let
+          betterMouse = {
+            client = app;
+            bundleIdentifier = "com.naotanhaocan.BetterMouse";
+          };
+        in
+        {
+          accessibility = [ betterMouse ];
+          bluetooth = [ betterMouse ];
+        };
+
       launchd.agents.bettermouse = {
         enable = true;
         config = {
-          Program = "${cfg.package}/Applications/BetterMouse.app/Contents/MacOS/BetterMouse";
+          Program = "${app}/Contents/MacOS/BetterMouse";
           RunAtLoad = true;
           KeepAlive = true;
           StandardOutPath = logPath;

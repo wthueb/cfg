@@ -14,7 +14,9 @@ in
       enable = true;
       package = pkgs.skhd-zig;
       config =
-        lib.replaceStrings [ "skhd -k" "@username@" ] [ "${lib.getExe skhd} -k" config.home.username ]
+        lib.replaceStrings
+          [ "skhd -k" "@profileDirectory@" ]
+          [ "${lib.getExe skhd} -k" config.home.profileDirectory ]
           (builtins.readFile ./skhdrc);
       extraPackages = [
         pkgs.yabai

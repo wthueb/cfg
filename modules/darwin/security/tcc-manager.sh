@@ -204,6 +204,8 @@ validate_manifest() {
       (.scope == "system" or .scope == "user") and
       (.service | type == "string") and
       (.client | type == "string") and
+      ((.bundleIdentifier == null) or
+       (.bundleIdentifier | type == "string" and test("^[A-Za-z0-9][A-Za-z0-9.-]*$"))) and
       (.authReason | type == "number") and
       ((.flags == null) or (.flags | type == "number")) and
       ((.indirectType == null) or (.indirectType | type == "number")) and
@@ -276,27 +278,41 @@ normalize_live_roots() {
 }
 
 code_requirement_hex() {
-  local executable=$1
-  local output=$2
-  local requirement
+  local path=$1 output=$2 expected_identifier=${3:-}
+  local signature identifier requirement
 
-  requirement=$(/usr/bin/codesign -d -r- "$executable" 2>&1 | sed -n 's/^.*designated => //p')
-  [[ -n "$requirement" ]] || die "could not derive a code requirement for $executable"
+  signature=$(/usr/bin/codesign -d -v -r- "$path" 2>&1) \
+    || die "could not inspect the code signature for $path"
+  identifier=$(sed -n 's/^Identifier=//p' <<<"$signature")
+  [[ -z "$expected_identifier" || "$identifier" == "$expected_identifier" ]] \
+    || die "code signing identifier mismatch for $path: expected $expected_identifier, got $identifier"
+  requirement=$(sed -n 's/^.*designated => //p' <<<"$signature")
+  [[ -n "$requirement" ]] || die "could not derive a code requirement for $path"
   /usr/bin/csreq -r="$requirement" -b "$output" \
-    || die "could not compile the code requirement for $executable"
+    || die "could not compile the code requirement for $path"
   /usr/bin/xxd -p "$output" | tr -d '\n' | tr '[:lower:]' '[:upper:]'
 }
 
 prepare_manifest() {
-  local entry client canonical_client store_root csreq_hex
+  local entry client canonical_client bundle_identifier client_type store_root csreq_hex
   local indirect_path indirect_canonical indirect_hex record index=0
 
   while IFS= read -r entry; do
     client=$(jq -r '.client' <<<"$entry")
+    bundle_identifier=$(jq -r '.bundleIdentifier // empty' <<<"$entry")
     canonical_client=$(realpath -e -- "$client") \
       || die "configured TCC client does not exist: $client"
-    [[ -f "$canonical_client" && -x "$canonical_client" ]] \
-      || die "configured TCC client is not an executable file: $canonical_client"
+    if [[ -n "$bundle_identifier" ]]; then
+      client=$bundle_identifier
+      client_type=0
+      [[ -d "$canonical_client" ]] \
+        || die "configured TCC bundle is not a directory: $canonical_client"
+    else
+      client=$canonical_client
+      client_type=1
+      [[ -f "$canonical_client" && -x "$canonical_client" ]] \
+        || die "configured TCC client is not an executable file: $canonical_client"
+    fi
     [[ "$canonical_client" =~ ^(/nix/store/[^/]+)(/.*)?$ ]] \
       || die "refusing to manage a non-Nix TCC client: $canonical_client"
     store_root=${BASH_REMATCH[1]}
@@ -305,7 +321,7 @@ prepare_manifest() {
       die "configured TCC client is absent from the new system closure: $canonical_client"
     fi
 
-    csreq_hex=$(code_requirement_hex "$canonical_client" "$tmp_dir/client-$index.csreq")
+    csreq_hex=$(code_requirement_hex "$canonical_client" "$tmp_dir/client-$index.csreq" "$bundle_identifier")
     indirect_hex=
 
     if [[ $(jq -r '.indirectObject == null' <<<"$entry") == false ]]; then
@@ -317,11 +333,13 @@ prepare_manifest() {
 
     record=$(jq -cn \
       --argjson entry "$entry" \
-      --arg client "$canonical_client" \
+      --arg client "$client" \
+      --argjson clientType "$client_type" \
       --arg csreqHex "$csreq_hex" \
       --arg indirectCsreqHex "$indirect_hex" \
       '$entry + {
         client: $client,
+        clientType: $clientType,
         csreqHex: $csreqHex,
         indirectCsreqHex: (if $indirectCsreqHex == "" then null else $indirectCsreqHex end)
       }')
@@ -339,8 +357,8 @@ sql_text() {
 }
 
 write_reconcile_sql() {
-  local scope=$1 output=$2 root entry service client auth_reason flags
-  local indirect_type indirect_identifier indirect_hex csreq_hex
+  local scope=$1 output=$2 root entry service client client_type auth_reason flags
+  local indirect_type indirect_identifier indirect_hex csreq_hex last_reminded
 
   {
     printf '.timeout 10000\n'
@@ -364,6 +382,7 @@ write_reconcile_sql() {
     while IFS= read -r entry; do
       service=$(jq -r '.service' <<<"$entry")
       client=$(jq -r '.client' <<<"$entry")
+      client_type=$(jq -r '.clientType' <<<"$entry")
       auth_reason=$(jq -r '.authReason' <<<"$entry")
       flags=$(jq -r '.flags' <<<"$entry")
       indirect_type=$(jq -r '.indirectType' <<<"$entry")
@@ -379,6 +398,10 @@ write_reconcile_sql() {
 
       [[ "$flags" == null ]] && flags=NULL
       [[ "$indirect_type" == null ]] && indirect_type=NULL
+      last_reminded=0
+      if [[ "$service" == kTCCServiceScreenCapture ]]; then
+        last_reminded="CAST(strftime('%s', 'now') AS INTEGER)"
+      fi
 
       printf '%s\n' \
         "INSERT INTO access (" \
@@ -387,10 +410,10 @@ write_reconcile_sql() {
         "  indirect_object_identifier, indirect_object_code_identity, flags," \
         "  last_modified, pid, pid_version, boot_uuid, last_reminded" \
         ") VALUES (" \
-        "  $(sql_text "$service"), $(sql_text "$client"), 1, 2, $auth_reason, 1," \
+        "  $(sql_text "$service"), $(sql_text "$client"), $client_type, 2, $auth_reason, 1," \
         "  X'$csreq_hex', NULL, $indirect_type," \
         "  $(sql_text "$indirect_identifier"), $([[ "$indirect_hex" == null ]] && printf NULL || printf "X'%s'" "$indirect_hex"), $flags," \
-        "  CAST(strftime('%s', 'now') AS INTEGER), NULL, NULL, 'UNUSED', 0" \
+        "  CAST(strftime('%s', 'now') AS INTEGER), NULL, NULL, 'UNUSED', $last_reminded" \
         ")" \
         "ON CONFLICT(service, client, client_type, indirect_object_identifier) DO UPDATE SET" \
         "  auth_value = excluded.auth_value," \
@@ -404,8 +427,7 @@ write_reconcile_sql() {
         "  last_modified = CAST(strftime('%s', 'now') AS INTEGER)," \
         "  pid = excluded.pid," \
         "  pid_version = excluded.pid_version," \
-        "  boot_uuid = excluded.boot_uuid," \
-        "  last_reminded = excluded.last_reminded" \
+        "  boot_uuid = excluded.boot_uuid" \
         "WHERE access.auth_value IS NOT excluded.auth_value" \
         "   OR access.auth_reason IS NOT excluded.auth_reason" \
         "   OR access.auth_version IS NOT excluded.auth_version" \
@@ -416,8 +438,7 @@ write_reconcile_sql() {
         "   OR access.flags IS NOT excluded.flags" \
         "   OR access.pid IS NOT excluded.pid" \
         "   OR access.pid_version IS NOT excluded.pid_version" \
-        "   OR access.boot_uuid IS NOT excluded.boot_uuid" \
-        "   OR access.last_reminded IS NOT excluded.last_reminded;"
+        "   OR access.boot_uuid IS NOT excluded.boot_uuid;"
     done < <(jq -c --arg scope "$scope" '.[] | select(.scope == $scope)' "$prepared_manifest")
 
     printf 'SELECT total_changes() - (SELECT n FROM change_baseline);\n'
