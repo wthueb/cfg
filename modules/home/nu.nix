@@ -20,6 +20,12 @@
       load-env $vars
 
       $env.NIXPKGS_ALLOW_UNFREE = 1
+
+      def --wrapped pi [...args] {
+        with-env { PATH: ($env.PATH | prepend '${config.home.profileDirectory}/bin') } {
+          ^pi ...$args
+        }
+      }
     '';
     plugins = with pkgs.nushellPlugins; [
       formats
