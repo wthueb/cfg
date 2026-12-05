@@ -16,6 +16,8 @@ let
   );
 in
 {
+  imports = [ ./system.nix ];
+
   options.assertions = lib.mkOption {
     apply =
       assertions:

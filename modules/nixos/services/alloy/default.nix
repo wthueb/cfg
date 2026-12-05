@@ -1,12 +1,10 @@
 {
-  self,
   config,
   lib,
   ...
 }:
 let
   cfg = config.wthueb.services.alloy;
-  ida = self.nixosConfigurations.ida.config;
   sharedConfig = builtins.readFile ./config.alloy;
 in
 {
@@ -15,8 +13,19 @@ in
 
     lokiUrl = lib.mkOption {
       type = lib.types.str;
-      default = "http://${ida.networking.hostName}:${toString ida.services.loki.configuration.server.http_listen_port}/loki/api/v1/push";
       description = "Loki HTTP push endpoint used by Alloy.";
+    };
+
+    user = lib.mkOption {
+      type = lib.types.nullOr lib.types.str;
+      default = null;
+      description = "Static account to run Alloy as, or null to use the upstream service default.";
+    };
+
+    extraGroups = lib.mkOption {
+      type = lib.types.listOf lib.types.str;
+      default = [ ];
+      description = "Supplementary groups for the static Alloy account.";
     };
 
     extraConfig = lib.mkOption {
@@ -38,6 +47,16 @@ in
       enable = true;
       extraFlags = [ "--server.http.listen-addr=0.0.0.0:12345" ];
     };
+
+    systemd.services.alloy.serviceConfig.User = lib.mkIf (cfg.user != null) cfg.user;
+    users.users = lib.mkIf (cfg.user != null) {
+      ${cfg.user} = {
+        isSystemUser = true;
+        group = cfg.user;
+        inherit (cfg) extraGroups;
+      };
+    };
+    users.groups = lib.mkIf (cfg.user != null) { ${cfg.user} = { }; };
 
     wthueb.exporters.scrapeTargets = [
       {

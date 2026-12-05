@@ -46,7 +46,8 @@ systemFunc {
     inputs.determinate.${modulesName}.default
     inputs.sops-nix.${modulesName}.default
     inputs.home-manager.${modulesName}.default
-    ../modules/common.nix
+    ../profiles/common.nix
+    ../profiles/${os}.nix
     ../modules/${os}
     ../hosts/${name}
     (homeConfig username)

@@ -9,6 +9,8 @@ let
   };
 in
 {
+  imports = [ ./system.nix ];
+
   config = lib.mkIf cfg.enable {
     nix.gc = lib.mkIf cfg.store.automatic {
       automatic = true;

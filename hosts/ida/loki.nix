@@ -1,7 +1,7 @@
-{ config, ... }:
 {
+  wthueb.services.loki.enable = true;
+
   services.loki = {
-    enable = true;
 
     configuration = {
       auth_enabled = false;
@@ -53,11 +53,4 @@
       };
     };
   };
-
-  wthueb.exporters.scrapeTargets = [
-    {
-      job = "loki";
-      port = config.services.loki.configuration.server.http_listen_port;
-    }
-  ];
 }

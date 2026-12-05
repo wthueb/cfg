@@ -25,6 +25,8 @@ let
   logPath = name: "${config.home.homeDirectory}/Library/Logs/${name}.log";
 in
 {
+  imports = [ ./options.nix ];
+
   config = lib.mkIf cfg.enable {
     nix.gc = lib.mkIf cfg.store.automatic {
       automatic = true;

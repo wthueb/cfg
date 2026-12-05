@@ -1,4 +1,4 @@
-{ self, inputs }:
+{ inputs }:
 [
   (
     final: prev:
@@ -58,12 +58,6 @@
       '';
     });
   })
-  (
-    final: prev:
-    prev.lib.optionalAttrs prev.stdenv.hostPlatform.isDarwin {
-      plezy = final.callPackage ./packages/plezy.nix { };
-    }
-  )
   (final: prev: {
     cadvisor = prev.cadvisor.overrideAttrs (
       finalAttrs: _: {

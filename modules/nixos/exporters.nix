@@ -15,7 +15,7 @@ let
   enabledExporters = lib.filterAttrs (_: exporter: exporter.enable) (
     lib.genAttrs exporterNames (name: config.services.prometheus.exporters.${name})
   );
-  textfileDirectory = "/var/lib/prometheus-node-exporter";
+  inherit (cfg) textfileDirectory;
 in
 {
   options.wthueb.exporters = {
@@ -33,6 +33,13 @@ in
         default = 9256;
         description = "Port for the process exporter.";
       };
+    };
+
+    textfileDirectory = lib.mkOption {
+      type = lib.types.str;
+      default = "/var/lib/prometheus-node-exporter";
+      readOnly = true;
+      internal = true;
     };
 
     extraProcessNames = lib.mkOption {
@@ -153,27 +160,6 @@ in
     services.prometheus.exporters.postfix.enable = lib.mkDefault config.services.postfix.enable;
 
     systemd.tmpfiles.rules = [ "d ${textfileDirectory} 0755 root root -" ];
-
-    systemd.services.tailscale-metrics = lib.mkIf config.services.tailscale.enable {
-      description = "Write Tailscale client metrics for node-exporter";
-      after = [ "tailscaled.service" ];
-      requires = [ "tailscaled.service" ];
-      serviceConfig = {
-        Type = "oneshot";
-        ExecStart = "${lib.getExe config.services.tailscale.package} metrics write ${textfileDirectory}/tailscale.prom";
-        TimeoutStartSec = "10s";
-        UMask = "0022";
-      };
-    };
-
-    systemd.timers.tailscale-metrics = lib.mkIf config.services.tailscale.enable {
-      wantedBy = [ "timers.target" ];
-      timerConfig = {
-        OnBootSec = "30s";
-        OnUnitActiveSec = "30s";
-        AccuracySec = "1s";
-      };
-    };
 
     wthueb.exporters.scrapeTargets =
       lib.mapAttrsToList (name: exporter: {

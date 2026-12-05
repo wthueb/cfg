@@ -1,13 +1,10 @@
 {
   config,
-  lib,
   pkgs,
-  utils,
   username,
   ...
 }:
 let
-  autoUpdateLogFormat = ''level=info msg="Container auto-update result" unit={{printf "%q" .Unit}} container={{printf "%q" .ContainerName}} image={{printf "%q" .Image}} policy={{printf "%q" .Policy}} updated={{printf "%q" .Updated}}'';
   workerConfig = (pkgs.formats.yaml { }).generate "wi1-bot-transcoder.yaml" {
     general.log_format = "logfmt";
     worker = {
@@ -32,17 +29,17 @@ in
 {
   imports = [ ./hardware.nix ];
 
-  wthueb.tailscale.enable = true;
+  wthueb.services.tailscale.enable = true;
+  wthueb.services.podman = {
+    enable = true;
+    autoUpdate.enable = true;
+  };
 
   wthueb.nas.shares.plex.path = "/volume1/plex";
   users.groups.plex.gid = 5000;
   users.users.${username}.extraGroups = [ "plex" ];
 
   virtualisation = {
-    podman = {
-      enable = true;
-      autoPrune.enable = true;
-    };
     oci-containers.containers = {
       wi1-bot-transcoder = {
         image = "ghcr.io/wthueb/wi1-bot-transcoder:master";
@@ -70,26 +67,6 @@ in
   };
 
   systemd = {
-    timers.podman-auto-update = {
-      wantedBy = [ "timers.target" ];
-      timerConfig = {
-        OnCalendar = [
-          ""
-          "*-*-* *:00/15:00"
-        ];
-        RandomizedDelaySec = 0;
-        AccuracySec = "1s";
-      };
-    };
-    services.podman-auto-update.serviceConfig.ExecStart = [
-      ""
-      (utils.escapeSystemdExecArgs [
-        (lib.getExe config.virtualisation.podman.package)
-        "auto-update"
-        "--format"
-        autoUpdateLogFormat
-      ])
-    ];
     tmpfiles.rules = [
       "d /var/lib/wi1-bot-transcoder 0750 ${username} plex -"
       "d /var/log/wi1-bot-transcoder 0750 ${username} plex -"

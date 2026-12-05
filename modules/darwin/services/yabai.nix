@@ -5,11 +5,30 @@
   ...
 }:
 let
-  cfg = config.wthueb.desktop;
+  cfg = config.wthueb.services.yabai;
   yabai = pkgs.yabai;
   logPath = "${config.users.users.${config.system.primaryUser}.home}/Library/Logs/yabai.log";
 in
 {
+  options.wthueb.services.yabai = {
+    enable = lib.mkEnableOption "Yabai with its window management rules and accessibility permission";
+    extraPackages = lib.mkOption {
+      type = lib.types.listOf lib.types.package;
+      default = [ ];
+      description = "Additional packages on Yabai's PATH for signal actions.";
+    };
+    signals = lib.mkOption {
+      type = lib.types.lines;
+      default = "";
+      description = "Additional Yabai signal declarations.";
+    };
+    externalBarHeight = lib.mkOption {
+      type = lib.types.nullOr lib.types.ints.positive;
+      default = null;
+      description = "Height in pixels to reserve for an external bar above each display.";
+    };
+  };
+
   config = lib.mkIf cfg.enable {
     wthueb.security.tcc.permissions.accessibility = lib.mkIf config.services.yabai.enable [
       (lib.getExe yabai)
@@ -20,12 +39,11 @@ in
 
       package =
         let
-          extraPackages = [ pkgs.sketchybar ];
           makeWrapperArgs = [
             "--prefix"
             "PATH"
             ":"
-            (lib.makeBinPath extraPackages)
+            (lib.makeBinPath cfg.extraPackages)
           ];
         in
         pkgs.symlinkJoin {
@@ -154,12 +172,13 @@ in
 
           yabai -m signal --add event=dock_did_restart action="sudo yabai --load-sa"
 
-          yabai -m signal --add event=window_focused action="sketchybar --trigger window_focus"
-          yabai -m signal --add event=window_title_changed active=yes action="sketchybar --trigger title_change"
+          ${lib.removeSuffix "\n" cfg.signals}
 
           ${rulesConfig}
 
-          yabai -m config external_bar all:${toString cfg.sketchybar.height}:0
+          ${lib.optionalString (
+            cfg.externalBarHeight != null
+          ) "yabai -m config external_bar all:${toString cfg.externalBarHeight}:0"}
         '';
     };
 

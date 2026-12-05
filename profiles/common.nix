@@ -1,5 +1,4 @@
 {
-  config,
   lib,
   pkgs,
   hostname,
@@ -10,10 +9,6 @@
   networking.hostName = lib.mkIf (hostname != null) hostname;
 
   wthueb.gc.enable = lib.mkDefault true;
-
-  home-manager.users.${username}.wthueb = lib.getAttrs (builtins.filter (
-    n: builtins.hasAttr n config.wthueb
-  ) (import ../lib/features.nix).names) config.wthueb;
 
   environment = {
     systemPackages = with pkgs; [

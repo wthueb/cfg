@@ -1,6 +1,10 @@
 { config, lib, ... }:
 let
   cfg = config.wthueb.nas;
+  sharesByMountPoint = lib.groupBy (share: share.mountPoint) (lib.attrValues cfg.shares);
+  duplicateMountPoints = lib.attrNames (
+    lib.filterAttrs (_: shares: builtins.length shares > 1) sharesByMountPoint
+  );
 in
 {
   options.wthueb.nas = {
@@ -41,6 +45,13 @@ in
       );
     };
   };
+
+  config.assertions = [
+    {
+      assertion = duplicateMountPoints == [ ];
+      message = "wthueb.nas.shares must use unique mount points; duplicates: ${lib.concatStringsSep ", " duplicateMountPoints}";
+    }
+  ];
 
   config.services.prometheus.exporters.node.enabledCollectors = lib.mkIf (
     cfg.shares != { } && config.wthueb.exporters.enable

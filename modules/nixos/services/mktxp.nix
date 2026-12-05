@@ -152,29 +152,12 @@ let
       description = "RouterOS API port.";
     };
 
-    username = {
-      type = types.nullOr types.str;
-      default = null;
-      description = ''
-        RouterOS API username. Prefer {option}`credentials_file`, as values set
-        here are written world-readable into the Nix store.
-      '';
-    };
-    password = {
-      type = types.nullOr types.str;
-      default = null;
-      description = ''
-        RouterOS API password. Prefer {option}`credentials_file`, as values set
-        here are written world-readable into the Nix store.
-      '';
-    };
     credentials_file = {
-      type = types.nullOr types.str;
+      type = types.nullOr types.externalPath;
       default = null;
       description = ''
-        Path to a YAML file containing `username` and `password` keys.
-        Takes precedence over {option}`username` /
-        {option}`password` and keeps credentials out of the Nix store.
+        Absolute runtime path outside the Nix store to a YAML file containing
+        `username` and `password` keys. If unset for a router, use the default.
       '';
     };
 
@@ -564,12 +547,11 @@ let
     )
   );
 
-  hasCredentials =
-    r:
-    r.credentials_file != null
-    || r.username != null
-    || cfg.defaults.credentials_file != null
-    || cfg.defaults.username != null;
+  routersWithoutCredentials = lib.attrNames (
+    lib.filterAttrs (
+      _: router: router.credentials_file == null && cfg.defaults.credentials_file == null
+    ) cfg.routers
+  );
 in
 {
   options.wthueb.services.mktxp = {
@@ -590,6 +572,16 @@ in
         Settings shared by every router (the [default] section of mktxp.conf).
         Each per-router entry in {option}`wthueb.services.mktxp.routers` overrides these.
       '';
+    };
+
+    scrapeConfig = lib.mkOption {
+      type = types.attrs;
+      readOnly = true;
+      internal = true;
+      default = {
+        job_name = "mktxp";
+        static_configs = [ { targets = [ cfg.settings.listen ]; } ];
+      };
     };
 
     routers = lib.mkOption {
@@ -615,10 +607,10 @@ in
         message = "wthueb.services.mktxp.enable is set but no routers are defined in wthueb.services.mktxp.routers.";
       }
       {
-        assertion = lib.all hasCredentials (lib.attrValues cfg.routers);
+        assertion = routersWithoutCredentials == [ ];
         message = ''
-          Every wthueb.services.mktxp router needs credentials: set credentials_file (or
-          username/password) either on the router or on wthueb.services.mktxp.defaults.
+          Set wthueb.services.mktxp.defaults.credentials_file or a per-router
+          credentials_file for: ${lib.concatStringsSep ", " routersWithoutCredentials}.
         '';
       }
     ];

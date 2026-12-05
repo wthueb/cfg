@@ -1,3 +1,6 @@
 {
-  imports = [ ./skhd ];
+  imports = [
+    ./options.nix
+    ./skhd
+  ];
 }

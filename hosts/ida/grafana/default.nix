@@ -10,8 +10,12 @@ let
     (builtins.head shell.services.authelia.instances.main.settings.session.cookies).authelia_url;
 in
 {
-  services.grafana = {
+  wthueb.services.grafana = {
     enable = true;
+    secretsFile = ./secrets.yaml;
+  };
+
+  services.grafana = {
 
     settings = {
       server = {
@@ -121,30 +125,5 @@ in
         }
       ];
     };
-  };
-
-  wthueb.exporters.scrapeTargets = [
-    {
-      job = "grafana";
-      port = config.services.grafana.settings.server.http_port;
-    }
-  ];
-
-  sops.secrets.grafana-client-secret = {
-    sopsFile = ./secrets.yaml;
-    owner = config.systemd.services.grafana.serviceConfig.User;
-    restartUnits = [ "grafana.service" ];
-  };
-
-  sops.secrets.grafana-secret-key = {
-    sopsFile = ./secrets.yaml;
-    owner = config.systemd.services.grafana.serviceConfig.User;
-    restartUnits = [ "grafana.service" ];
-  };
-
-  sops.secrets.influxdb-token = {
-    sopsFile = ./secrets.yaml;
-    owner = config.systemd.services.grafana.serviceConfig.User;
-    restartUnits = [ "grafana.service" ];
   };
 }

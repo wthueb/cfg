@@ -7,7 +7,21 @@
 }:
 let
   home = config.home-manager.users.${username};
-  logPath = name: "${home.home.homeDirectory}/Library/Logs/${name}.log";
+  builder = hostName: maxJobs: speedFactor: {
+    inherit hostName maxJobs speedFactor;
+    systems = [ "x86_64-linux" ];
+    supportedFeatures = [
+      "nixos-test"
+      "benchmark"
+      "big-parallel"
+      "kvm"
+    ];
+    protocol = "ssh-ng";
+    sshUser = builtins.head (
+      builtins.attrNames self.nixosConfigurations.${hostName}.config.home-manager.users
+    );
+    sshKey = "${home.home.homeDirectory}/.ssh/id_ed25519";
+  };
 in
 {
   environment.systemPackages = with pkgs; [
@@ -42,14 +56,20 @@ in
 
   wthueb = {
     desktop.enable = true;
-    distributedBuilds.enable = true;
     gc.store.automatic = false;
     keyboard.enable = true;
+    programs.determinate-nix.distributedBuilds = {
+      enable = true;
+      machines = [
+        (builder "minecraft" 4 3)
+        (builder "mbk" 4 1)
+      ];
+    };
     services = {
       codex-lb.enable = true;
       #meridian.enable = true;
+      tailscale.enable = true;
     };
-    tailscale.enable = true;
     video.enable = true;
   };
 
@@ -81,14 +101,7 @@ in
     stateVersion = 6;
   };
 
-  home-manager.users.${username} = {
-    launchd.agents = {
-      ssh-agent.config = {
-        StandardOutPath = logPath "ssh-agent";
-        StandardErrorPath = logPath "ssh-agent";
-      };
-    };
-  };
+  home-manager.users.${username}.wthueb.services.ssh-agent.logToFile = true;
 
   ids.gids.nixbld = 30000;
 

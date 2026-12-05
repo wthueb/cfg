@@ -8,50 +8,48 @@ let
   cfg = config.wthueb.desktop;
 in
 {
-  imports = [ ./sketchybar ];
+  imports = [ ./options.nix ];
 
-  config = lib.mkIf cfg.enable {
-    home.packages =
-      with pkgs;
-      [
-        nerd-fonts.fira-code
-        nerd-fonts.sauce-code-pro
-        nil
-        nixfmt
-        postman
-        spotify
-      ]
-      ++ lib.optionals cfg.personal [
-        brave
-        element-desktop
-        firefox-bin
-        plezy
-        thunderbird-esr-bin
-        vesktop
-        winbox
-      ];
-
-    wthueb.security.tcc.permissions = lib.mkIf (cfg.personal && pkgs.stdenv.isDarwin) (
-      let
-        brave = {
-          client = "${pkgs.brave}/Applications/Brave Browser.app";
-          bundleIdentifier = "com.brave.Browser";
-        };
-      in
+  config = lib.mkIf cfg.enable (
+    lib.mkMerge [
       {
-        camera = [ brave ];
-        microphone = [ brave ];
-        webBrowserPublicKeyCredential = [ brave ];
+        home.packages = with pkgs; [
+          nerd-fonts.fira-code
+          nerd-fonts.sauce-code-pro
+          nil
+          nixfmt
+          postman
+          spotify
+        ];
+
+        fonts.fontconfig.enable = true;
+
+        wthueb.programs = {
+          sketchybar = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
+            enable = true;
+            height = lib.mkDefault cfg.sketchybar.height;
+          };
+          wezterm.enable = true;
+        };
+
+        wthueb.services = {
+          raycast.enable = pkgs.stdenv.isDarwin;
+          thaw.enable = pkgs.stdenv.isDarwin;
+        };
       }
-    );
+      (lib.mkIf cfg.personal {
+        home.packages =
+          (with pkgs; [
+            element-desktop
+            (if stdenv.hostPlatform.isDarwin then firefox-bin-unwrapped else firefox-bin)
+            thunderbird-esr-bin
+            vesktop
+            winbox
+          ])
+          ++ lib.optional pkgs.stdenv.hostPlatform.isDarwin pkgs.plezy;
 
-    fonts.fontconfig.enable = true;
-
-    programs.wezterm.enable = true;
-
-    wthueb.services = {
-      raycast.enable = pkgs.stdenv.isDarwin;
-      thaw.enable = pkgs.stdenv.isDarwin;
-    };
-  };
+        wthueb.programs.brave.enable = true;
+      })
+    ]
+  );
 }

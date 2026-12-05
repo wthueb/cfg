@@ -8,25 +8,16 @@ let
   cfg = config.wthueb.video;
 in
 {
+  imports = [ ./options.nix ];
+
   config = lib.mkIf cfg.enable {
-    home.packages =
-      with pkgs;
-      [
-        ffmpeg-full
-        imagemagick
-        mediainfo
-        yt-dlp
-      ]
-      ++ lib.optionals pkgs.stdenv.isLinux [
-        filebot
-      ];
+    home.packages = with pkgs; [
+      ffmpeg-full
+      imagemagick
+      mediainfo
+      yt-dlp
+    ];
 
-    xdg.dataFile."filebot/data/.license".source =
-      config.lib.file.mkOutOfStoreSymlink config.sops.secrets.filebot.path;
-
-    sops.secrets.filebot = {
-      sopsFile = ../../../secrets/filebot.psm;
-      format = "binary";
-    };
+    wthueb.programs.filebot.enable = true;
   };
 }

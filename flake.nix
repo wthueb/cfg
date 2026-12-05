@@ -107,10 +107,18 @@
       ...
     }@inputs:
     let
+      packageSources = {
+        bettermouse = ./packages/bettermouse.nix;
+        keyboardcleantool = ./packages/keyboardcleantool.nix;
+        plezy = ./packages/plezy.nix;
+        skhd-zig = ./packages/skhd-zig;
+        thaw = ./packages/thaw.nix;
+      };
+
       nixpkgsConfig = {
         nixpkgs = {
           config.allowUnfree = true;
-          overlays = (import ./overlays.nix { inherit self inputs; }) ++ [ self.overlays.default ];
+          overlays = (import ./overlays.nix { inherit inputs; }) ++ [ self.overlays.default ];
         };
       };
 
@@ -293,14 +301,7 @@
           };
         };
 
-        overlays.default =
-          final: prev:
-          builtins.listToAttrs (
-            builtins.map (file: {
-              name = builtins.replaceStrings [ ".nix" ] [ "" ] file;
-              value = final.callPackage ./packages/${file} { };
-            }) (builtins.attrNames (builtins.readDir ./packages))
-          );
+        overlays.default = final: _: builtins.mapAttrs (_: path: final.callPackage path { }) packageSources;
 
         checks = builtins.mapAttrs (
           system: deployLib:
@@ -346,13 +347,9 @@
             // nixpkgsConfig.nixpkgs
           );
 
-          packages =
-            let
-              packageNames = builtins.map (f: lib.removeSuffix ".nix" f) (
-                builtins.attrNames (builtins.readDir ./packages)
-              );
-            in
-            lib.genAttrs packageNames (name: pkgs.${name});
+          packages = lib.filterAttrs (_: lib.meta.availableOn pkgs.stdenv.hostPlatform) (
+            builtins.mapAttrs (name: _: pkgs.${name}) packageSources
+          );
 
           devShells = {
             default = pkgs.mkShellNoCC {
@@ -363,6 +360,13 @@
               ];
             };
 
+            powershell = pkgs.mkShell {
+              packages = [
+                pkgs.powershell
+              ];
+            };
+          }
+          // lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
             sketchybar =
               let
                 darwin = self.darwinConfigurations.wil-mac.config;
@@ -380,12 +384,6 @@
                   LUA_CPATH = lib.concatMapStringsSep ";" luaPackages.getLuaCPath libs;
                 };
               };
-
-            powershell = pkgs.mkShell {
-              packages = [
-                pkgs.powershell
-              ];
-            };
           };
 
           treefmt = {

@@ -1,4 +1,4 @@
 { lib, ... }:
 {
-  options.wthueb.tailscale.enable = lib.mkEnableOption "Tailscale networking";
+  options.wthueb.services.tailscale.enable = lib.mkEnableOption "Tailscale networking";
 }

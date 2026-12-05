@@ -16,8 +16,6 @@
     dua
     gcc
     jc
-    neomutt
-    neovim
     nodejs
     openssh
     python3
@@ -30,16 +28,6 @@
   ];
 
   programs = {
-    bash = {
-      enable = true;
-      shellAliases = {
-        ls = "ls --color=auto";
-        grep = "grep --color=auto";
-      };
-      profileExtra = ''
-        [[ -f ~/.profile.custom ]] && source ~/.profile.custom
-      '';
-    };
     bat.enable = true;
     btop = {
       enable = true;
@@ -82,24 +70,6 @@
         b back-screen
         d forw-scroll
         u back-scroll
-      '';
-    };
-    readline = {
-      enable = true;
-      extraConfig = ''
-        set editing-mode vi
-        set keymap vi
-        set show-mode-in-prompt on
-        set vi-ins-mode-string \1\e[2 q\2
-        set vi-cmd-mode-string \1\e[4 q\2
-
-        set colored-stats On
-        set completion-ignore-case On
-        set completion-prefix-display-length 3
-        set mark-symlinked-directories On
-        set show-all-if-ambiguous On
-        set show-all-if-unmodified On
-        set visible-stats On
       '';
     };
     ripgrep.enable = true;
@@ -154,50 +124,26 @@
 
   home.shell.enableShellIntegration = true;
 
-  services = {
-    ssh-agent.enable = true;
-  };
-
-  home.sessionVariables = {
-    EDITOR = "nvim";
-    VISUAL = "nvim";
+  wthueb = {
+    programs = {
+      bash.enable = true;
+      neomutt.enable = true;
+      neovim.enable = true;
+      nushell.enable = true;
+    };
+    services.ssh-agent.enable = true;
   };
 
   xdg.enable = true;
 
-  xdg.configFile."neomutt/neomuttrc".text = ''
-    set folder = ~/.mail
-    set move = no
-    source ${pkgs.neomutt}/share/neomutt/vim-keys/vim-keys.rc
-    source ${inputs.catppuccin-neomutt}/neomuttrc
-  '';
-
-  home.file =
-    let
-      listFilesRecursive =
-        rootDir: relativePath:
-        lib.flatten (
-          lib.mapAttrsToList (
-            basename: type:
-            if type == "regular" then
-              "${relativePath}${basename}"
-            else
-              listFilesRecursive rootDir "${relativePath}${basename}/"
-          ) (builtins.readDir "${rootDir}/${relativePath}")
-        );
-
-      toHomeFiles =
-        rootDir:
-        builtins.listToAttrs (
-          map (relativePath: {
-            name = relativePath;
-            value = {
-              source = "${rootDir}/${relativePath}";
-            };
-          }) (listFilesRecursive rootDir "")
-        );
-    in
-    toHomeFiles ./dotfiles;
+  home.file = import ./lib/home-files.nix {
+    inherit lib;
+    exclude = [
+      ".config/nushell"
+      ".config/nvim"
+      ".config/wezterm"
+    ];
+  };
 
   sops.age.keyFile = "${config.home.homeDirectory}/.config/sops/age/keys.txt";
 

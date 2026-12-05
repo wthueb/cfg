@@ -45,11 +45,8 @@ let
     static_configs = [ { targets = map (entry: entry.target) entries; } ];
   }) jobs;
 
-  specialJobs = [
-    {
-      job_name = "mktxp";
-      static_configs = [ { targets = [ config.wthueb.services.mktxp.settings.listen ]; } ];
-    }
+  mktxp = config.wthueb.services.mktxp;
+  specialJobs = lib.optional mktxp.enable mktxp.scrapeConfig ++ [
     {
       job_name = "snmp-jdr";
       static_configs = [ { targets = [ "jdr" ]; } ];
@@ -141,4 +138,10 @@ in
     }) autoEntries;
 
   services.prometheus.scrapeConfigs = simpleJobs ++ specialJobs;
+
+  sops.secrets.unpackerr-metrics-api-key = {
+    sopsFile = ./secrets-prometheus.yaml;
+    owner = config.systemd.services.prometheus.serviceConfig.User;
+    restartUnits = [ "prometheus.service" ];
+  };
 }
