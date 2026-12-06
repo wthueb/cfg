@@ -1,5 +1,10 @@
 #!/usr/bin/env lua
 
+local config_dir = os.getenv("CONFIG_DIR")
+if config_dir then
+    package.path = config_dir .. "/?.lua;" .. package.path
+end
+
 local sbar = require("sketchybar")
 
 sbar.begin_config()

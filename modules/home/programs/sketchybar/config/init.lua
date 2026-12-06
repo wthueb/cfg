@@ -1,9 +1,12 @@
 local sbar = require("sketchybar")
 
 local colors = require("colors")
+local settings_file = os.getenv("SKETCHYBAR_SETTINGS")
+local settings = settings_file and dofile(settings_file) or require("bar_config")
+local integrations = settings.integrations or {}
 
 sbar.bar({
-    height = require("bar_config").height,
+    height = settings.height,
     color = colors.bg,
     border_width = 0,
     shadow = false,
@@ -49,10 +52,16 @@ sbar.default({
     },
 })
 
-require("items.spaces")
-require("items.title")
-require("items.skhd_status")
+if integrations.yabai then
+    require("items.spaces")
+    require("items.title")
+end
+if integrations.skhd then
+    require("items.skhd_status")
+end
 require("items.calendar")
 require("items.battery")
 require("items.wifi")
-require("items.amphetamine")
+if integrations.amphetamine then
+    require("items.amphetamine")
+end

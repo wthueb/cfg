@@ -44,19 +44,8 @@
       }
     );
   })
-  (final: prev: {
-    sketchybar = prev.sketchybar.overrideAttrs (old: {
-      patches = (old.patches or [ ]) ++ [
-        ./modules/features/desktop/sketchybar/patches/menu-bar-strip.patch
-      ];
-      doCheck = true;
-      postCheck = (old.postCheck or "") + ''
-        $CC -Wall -Wextra -Werror -I src \
-          ${./modules/features/desktop/sketchybar/tests/menu-bar-strip.c} \
-          -framework CoreGraphics -framework CoreFoundation -o menu-bar-strip-test
-        ./menu-bar-strip-test
-      '';
-    });
+  (_: prev: {
+    sketchybar = import ./packages/sketchybar prev.sketchybar;
   })
   (final: prev: {
     cadvisor = prev.cadvisor.overrideAttrs (

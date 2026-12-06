@@ -14,7 +14,10 @@ in
   ];
 
   config = {
-    home-manager.users.${username}.wthueb.keyboard.enable = lib.mkDefault cfg.enable;
+    home-manager.users.${username}.wthueb.keyboard = {
+      enable = lib.mkDefault cfg.enable;
+      yabaiBindings = lib.mkDefault config.wthueb.services.yabai.enable;
+    };
 
     assertions = [
       {

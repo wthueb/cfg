@@ -367,23 +367,9 @@
             };
           }
           // lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
-            sketchybar =
-              let
-                darwin = self.darwinConfigurations.wil-mac.config;
-                cfg = darwin.home-manager.users.${darwin.system.primaryUser}.programs.sketchybar;
-                luaPackages = cfg.luaPackage.pkgs;
-                libs = [
-                  cfg.sbarLuaPackage
-                  luaPackages.inspect
-                ];
-              in
-              pkgs.mkShell {
-                packages = [ cfg.luaPackage ] ++ libs;
-                env = {
-                  LUA_PATH = lib.concatMapStringsSep ";" luaPackages.getLuaPath libs;
-                  LUA_CPATH = lib.concatMapStringsSep ";" luaPackages.getLuaCPath libs;
-                };
-              };
+            sketchybar = import ./modules/home/programs/sketchybar/dev-shell.nix {
+              pkgs = import inputs.nixpkgs-darwin ({ inherit system; } // nixpkgsConfig.nixpkgs);
+            };
           };
 
           treefmt = {

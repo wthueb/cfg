@@ -1,0 +1,10 @@
+diff --git a/src/hotload.c b/src/hotload.c
+--- a/src/hotload.c
++++ b/src/hotload.c
+@@ -66,4 +66,5 @@ void exec_config_file() {
+-  if (!fork_exec(g_config_file, NULL)) {
++  if (setenv("SKETCHYBAR_CONFIG_FILE", g_config_file, 1) != 0
++      || !fork_exec("exec \"$SKETCHYBAR_CONFIG_FILE\"", NULL)) {
+     printf("failed to execute file '%s'\n", g_config_file);
+     return;
+   }

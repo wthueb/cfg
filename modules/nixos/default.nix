@@ -4,6 +4,7 @@
     ./nas.nix
     ./plex.nix
     ./programs/determinate-nix.nix
+    ./programs/wezterm.nix
     ./proxmox-guest.nix
     ./services/alloy
     ./services/authelia.nix

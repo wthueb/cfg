@@ -7,17 +7,16 @@
 let
   homeManager = config.home-manager.users.${config.system.primaryUser};
   wezterm = homeManager.programs.wezterm;
+  muxServer = config.wthueb.programs.wezterm.muxServer;
   amphetamine = config.wthueb.programs.amphetamine;
   logPath = "${config.users.users.${config.system.primaryUser}.home}/Library/Logs/wezterm.log";
 in
 {
-  options.wthueb.programs.wezterm.enable =
-    lib.mkEnableOption "Darwin WezTerm package and mux integration";
+  imports = [ ../../features/wezterm/options.nix ];
 
-  config = lib.mkIf config.wthueb.programs.wezterm.enable {
-    home-manager.users.${config.system.primaryUser} = {
-      wthueb.programs.wezterm.enable = lib.mkDefault true;
-      programs.wezterm.package = pkgs.symlinkJoin {
+  config = {
+    home-manager.users.${config.system.primaryUser}.programs.wezterm.package = lib.mkIf wezterm.enable (
+      pkgs.symlinkJoin {
         name = "wezterm-gui-path-${pkgs.wezterm.version}";
         paths = [ pkgs.wezterm ];
         nativeBuildInputs = [
@@ -39,8 +38,8 @@ in
           done
         '';
         inherit (pkgs.wezterm) meta;
-      };
-    };
+      }
+    );
 
     wthueb.security.tcc.permissions = lib.mkIf wezterm.enable (
       let
@@ -57,19 +56,18 @@ in
       {
         accessibility = [ gui ];
         screenCapture = [ gui ];
-        photos = [ mux ];
-        appleEvents = [
-          {
+        photos = lib.optional muxServer.enable mux;
+        appleEvents =
+          lib.optional muxServer.enable {
             client = mux;
             indirectObject = systemEvents;
           }
-          (gui // { indirectObject = systemEvents; })
-        ]
-        ++ lib.optional amphetamine.installed (gui // { indirectObject = amphetamine.target; });
+          ++ [ (gui // { indirectObject = systemEvents; }) ]
+          ++ lib.optional amphetamine.installed (gui // { indirectObject = amphetamine.target; });
       }
     );
 
-    launchd.user.agents = lib.mkIf wezterm.enable {
+    launchd.user.agents = lib.mkIf (muxServer.enable && wezterm.enable) {
       wezterm.serviceConfig = {
         StandardOutPath = logPath;
         StandardErrorPath = logPath;

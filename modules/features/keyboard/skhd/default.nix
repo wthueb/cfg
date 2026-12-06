@@ -6,25 +6,50 @@
 }:
 let
   cfg = config.wthueb.keyboard;
-  skhd = config.wthueb.services.skhd.package;
+  skhd = config.wthueb.services.skhd;
+  weztermEnabled = config.programs.wezterm.enable;
+  sketchybarStatus =
+    skhd.enable && cfg.yabaiBindings && config.wthueb.programs.sketchybar.managedServiceEnabled;
+  statusCommand =
+    label:
+    lib.optionalString sketchybarStatus " : sketchybar --set skhd_status label=${lib.escapeShellArg label}";
 in
 {
+  options.wthueb.keyboard.yabaiBindings = lib.mkEnableOption "skhd shortcuts for Yabai";
+
   config = lib.mkIf (cfg.enable && pkgs.stdenv.isDarwin) {
+    wthueb.programs.sketchybar.integrations.skhd = lib.mkIf sketchybarStatus true;
     wthueb.services.skhd = {
-      enable = true;
+      enable = lib.mkDefault true;
       package = pkgs.skhd-zig;
       config =
         lib.replaceStrings
-          [ "skhd -k" "@profileDirectory@" ]
-          [ "${lib.getExe skhd} -k" config.home.profileDirectory ]
-          (builtins.readFile ./skhdrc);
-      extraPackages = [
-        pkgs.yabai
-        pkgs.sketchybar
-        pkgs.jq
-        config.programs.wezterm.package
-      ];
+          [
+            "skhd -k"
+            "@profileDirectory@"
+            "@defaultStatus@"
+            "@modifyStatus@"
+            "@resizeStatus@"
+            "@weztermBinding@"
+          ]
+          [
+            "${lib.getExe skhd.package} -k"
+            config.home.profileDirectory
+            (statusCommand "")
+            (statusCommand "modify window")
+            (statusCommand "resize window")
+            (lib.optionalString weztermEnabled "alt - return : wezterm")
+          ]
+          (
+            builtins.readFile ./skhdrc + lib.optionalString cfg.yabaiBindings (builtins.readFile ./yabai.skhdrc)
+          );
+      extraPackages =
+        lib.optionals cfg.yabaiBindings [
+          pkgs.yabai
+          pkgs.jq
+        ]
+        ++ lib.optional weztermEnabled config.programs.wezterm.package
+        ++ lib.optional sketchybarStatus config.programs.sketchybar.package;
     };
-
   };
 }

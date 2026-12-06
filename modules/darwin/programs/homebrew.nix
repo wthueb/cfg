@@ -18,8 +18,6 @@
       };
     };
 
-    home-manager.users.${username}.home = {
-      sessionPath = lib.optional config.homebrew.enable (config.homebrew.prefix + "/bin");
-    };
+    home-manager.users.${username}.home.sessionPath = [ "${config.homebrew.prefix}/bin" ];
   };
 }

@@ -30,9 +30,7 @@ in
   };
 
   config = lib.mkIf cfg.enable {
-    wthueb.security.tcc.permissions.accessibility = lib.mkIf config.services.yabai.enable [
-      (lib.getExe yabai)
-    ];
+    wthueb.security.tcc.permissions.accessibility = [ (lib.getExe yabai) ];
 
     services.yabai = {
       enable = true;

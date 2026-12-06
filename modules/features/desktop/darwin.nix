@@ -7,19 +7,27 @@
 }:
 let
   cfg = config.wthueb.desktop;
-  homeConfig = config.home-manager.users.${username};
 in
 {
   imports = [ ./options.nix ];
 
-  options.wthueb.desktop.elgato = lib.mkEnableOption "Elgato applications";
+  options.wthueb.desktop = {
+    elgato = lib.mkEnableOption "Elgato applications";
+    sketchybar.height = lib.mkOption {
+      type = lib.types.nullOr lib.types.ints.positive;
+      default = null;
+      description = "Host override for the SketchyBar height in pixels. Null uses the Home Manager setting.";
+    };
+  };
 
   config = lib.mkMerge [
     {
-      home-manager.users.${username}.wthueb.desktop = {
-        enable = lib.mkDefault cfg.enable;
-        personal = lib.mkDefault cfg.personal;
-        sketchybar.height = lib.mkDefault cfg.sketchybar.height;
+      home-manager.users.${username}.wthueb = {
+        desktop = {
+          enable = lib.mkDefault cfg.enable;
+          personal = lib.mkDefault cfg.personal;
+        };
+        programs.sketchybar.height = lib.mkIf (cfg.sketchybar.height != null) cfg.sketchybar.height;
       };
     }
     (lib.mkIf cfg.enable (
@@ -28,19 +36,11 @@ in
           wthueb.programs = {
             amphetamine.enable = true;
             keyboardcleantool.enable = true;
-            wezterm.enable = true;
+            wezterm.muxServer.enable = lib.mkDefault true;
           };
           wthueb.services = {
             mouseless.enable = true;
-            yabai = {
-              enable = true;
-              extraPackages = [ pkgs.sketchybar ];
-              signals = ''
-                yabai -m signal --add event=window_focused action="sketchybar --trigger window_focus"
-                yabai -m signal --add event=window_title_changed active=yes action="sketchybar --trigger title_change"
-              '';
-              externalBarHeight = lib.mkIf homeConfig.programs.sketchybar.enable homeConfig.wthueb.programs.sketchybar.height;
-            };
+            yabai.enable = lib.mkDefault true;
           };
 
           environment.systemPackages = [ pkgs.iina ];

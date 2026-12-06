@@ -19,7 +19,10 @@ export def run-applescript [command: string]: [nothing -> string] {
 export def refresh-sketchybar []: [nothing -> nothing] {
     if (which sketchybar | is-not-empty) {
         try {
-            ^sketchybar --trigger amphetamine_change | complete | ignore
+            let events = ^sketchybar --query events | complete
+            if $events.exit_code == 0 and ("amphetamine_change" in ($events.stdout | from json | columns)) {
+                ^sketchybar --trigger amphetamine_change | complete | ignore
+            }
         } catch { }
     }
 }

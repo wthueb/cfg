@@ -10,6 +10,7 @@
     ./programs/filebot.nix
     ./programs/homebrew.nix
     ./programs/keyboardcleantool.nix
+    ./programs/sketchybar.nix
     ./programs/wezterm.nix
     ./security/tcc.nix
     ./services/kanata.nix

@@ -25,11 +25,8 @@ in
         fonts.fontconfig.enable = true;
 
         wthueb.programs = {
-          sketchybar = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
-            enable = true;
-            height = lib.mkDefault cfg.sketchybar.height;
-          };
-          wezterm.enable = true;
+          sketchybar.enable = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin (lib.mkDefault true);
+          wezterm.enable = lib.mkDefault true;
         };
 
         wthueb.services = {
