@@ -126,7 +126,7 @@
         home-manager = {
           useGlobalPkgs = true;
           useUserPackages = true;
-          users.${username} = import ./home.nix;
+          users.${username}.imports = [ ./profiles/home ];
           extraSpecialArgs = { inherit inputs; };
         };
       };
@@ -224,7 +224,7 @@
                 wthueb.gc.enable = true;
                 wthueb.video.enable = true;
               }
-              ./home.nix
+              ./profiles/home
             ];
             extraSpecialArgs = { inherit inputs; };
           };
@@ -242,7 +242,7 @@
                 wthueb.gc.enable = true;
                 wthueb.video.enable = true;
               }
-              ./home.nix
+              ./profiles/home
             ];
             extraSpecialArgs = { inherit inputs; };
           };

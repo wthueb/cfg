@@ -23,8 +23,6 @@ let
   };
 in
 {
-  home-manager.users.${username}.imports = [ ../../profiles/home/sketchybar ];
-
   wthueb = {
     desktop = {
       enable = true;

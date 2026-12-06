@@ -6,7 +6,10 @@
   ...
 }:
 {
-  imports = [ ./modules/home ];
+  imports = [
+    ../../modules/home
+    ./sketchybar
+  ];
 
   config = lib.mkMerge [
     {
@@ -141,7 +144,7 @@
 
       xdg.enable = true;
 
-      home.file = import ./lib/home-files.nix {
+      home.file = import ../../lib/home-files.nix {
         inherit lib;
         exclude = [
           ".config/nushell"
