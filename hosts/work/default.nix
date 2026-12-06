@@ -1,5 +1,12 @@
-{ self, lib, ... }:
 {
+  self,
+  lib,
+  username,
+  ...
+}:
+{
+  home-manager.users.${username}.imports = [ ../../profiles/home/sketchybar ];
+
   wthueb = {
     appStore.enable = false;
     desktop = {

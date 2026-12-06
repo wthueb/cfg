@@ -7,9 +7,13 @@
 let
   cfg = config.wthueb.keyboard;
   skhd = config.wthueb.services.skhd;
+  sketchybar = config.wthueb.programs.sketchybar;
   weztermEnabled = config.programs.wezterm.enable;
   sketchybarStatus =
-    skhd.enable && cfg.yabaiBindings && config.wthueb.programs.sketchybar.managedServiceEnabled;
+    skhd.enable
+    && cfg.yabaiBindings
+    && sketchybar.managedServiceEnabled
+    && sketchybar.integrations.skhd;
   statusCommand =
     label:
     lib.optionalString sketchybarStatus " : sketchybar --set skhd_status label=${lib.escapeShellArg label}";
@@ -18,7 +22,7 @@ in
   options.wthueb.keyboard.yabaiBindings = lib.mkEnableOption "skhd shortcuts for Yabai";
 
   config = lib.mkIf (cfg.enable && pkgs.stdenv.isDarwin) {
-    wthueb.programs.sketchybar.integrations.skhd = lib.mkIf sketchybarStatus true;
+    wthueb.programs.sketchybar.activeIntegrations.skhd = sketchybarStatus;
     wthueb.services.skhd = {
       enable = lib.mkDefault true;
       package = pkgs.skhd-zig;

@@ -24,10 +24,7 @@ in
 
         fonts.fontconfig.enable = true;
 
-        wthueb.programs = {
-          sketchybar.enable = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin (lib.mkDefault true);
-          wezterm.enable = lib.mkDefault true;
-        };
+        wthueb.programs.wezterm.enable = lib.mkDefault true;
 
         wthueb.services = {
           raycast.enable = pkgs.stdenv.isDarwin;

@@ -13,25 +13,20 @@ let
   amphetamineInstalled = config.wthueb.programs.amphetamine.installed;
 in
 {
-  wthueb.services.yabai = lib.mkIf (cfg.managedServiceEnabled && yabaiEnabled) {
-    extraPackages = [ bar.package ];
-    signals = ''
+  wthueb.services.yabai = {
+    externalBarHeight = lib.mkIf (cfg.managedServiceEnabled && yabaiEnabled) cfg.height;
+    extraPackages = lib.optional cfg.activeIntegrations.yabai bar.package;
+    signals = lib.mkIf cfg.activeIntegrations.yabai ''
       yabai -m signal --add event=window_focused action="sketchybar --trigger window_focus"
       yabai -m signal --add event=window_title_changed active=yes action="sketchybar --trigger title_change"
     '';
-    externalBarHeight = cfg.height;
   };
 
-  home-manager.users.${username} =
-    { config, ... }:
-    let
-      barServiceEnabled = config.wthueb.programs.sketchybar.managedServiceEnabled;
-    in
-    {
-      wthueb.programs.sketchybar.integrations = {
-        yabai = lib.mkIf (barServiceEnabled && yabaiEnabled) true;
-        amphetamine = lib.mkIf (barServiceEnabled && amphetamineInstalled) true;
-      };
-      programs.sketchybar.extraPackages = lib.mkIf (barServiceEnabled && yabaiEnabled) [ yabai.package ];
+  home-manager.users.${username} = {
+    wthueb.programs.sketchybar.activeIntegrations = {
+      yabai = cfg.managedServiceEnabled && cfg.integrations.yabai && yabaiEnabled;
+      amphetamine = cfg.managedServiceEnabled && cfg.integrations.amphetamine && amphetamineInstalled;
     };
+    programs.sketchybar.extraPackages = lib.optional cfg.activeIntegrations.yabai yabai.package;
+  };
 }

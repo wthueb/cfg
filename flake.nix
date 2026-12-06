@@ -312,6 +312,11 @@
                 { };
           }
           // nixpkgs.lib.optionalAttrs (system == "aarch64-darwin") {
+            sketchybar-config = import ./modules/darwin/programs/sketchybar-test.nix {
+              inherit (inputs.nix-darwin.lib) darwinSystem;
+              homeManagerModule = home-manager.darwinModules.default;
+              inherit (self.darwinConfigurations.wil-mac) pkgs;
+            };
             tcc = self.darwinConfigurations.wil-mac.pkgs.callPackage ./modules/darwin/security/tcc-test.nix {
               tccManager = self.darwinConfigurations.wil-mac.config.system.build.tccManager;
             };
@@ -367,7 +372,7 @@
             };
           }
           // lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
-            sketchybar = import ./modules/home/programs/sketchybar/dev-shell.nix {
+            sketchybar = import ./profiles/home/sketchybar/dev-shell.nix {
               pkgs = import inputs.nixpkgs-darwin ({ inherit system; } // nixpkgsConfig.nixpkgs);
             };
           };

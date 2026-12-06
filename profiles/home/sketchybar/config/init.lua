@@ -6,7 +6,7 @@ local settings = settings_file and dofile(settings_file) or require("bar_config"
 local integrations = settings.integrations or {}
 
 sbar.bar({
-    height = settings.height,
+    height = tonumber(os.getenv("SKETCHYBAR_HEIGHT")) or settings.height,
     color = colors.bg,
     border_width = 0,
     shadow = false,
