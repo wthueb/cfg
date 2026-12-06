@@ -1,9 +1,8 @@
 {
   imports = [
-    ./authelia.nix
+    ./authelia
     ./files.nix
-    ./traefik-tracing.nix
-    ./traefik.nix
+    ./traefik
   ];
 
   wthueb.proxmox-guest.enable = true;

@@ -5,11 +5,13 @@
   ...
 }:
 {
+  imports = [ ./tracing.nix ];
+
   wthueb.services.traefik = {
     enable = true;
     cloudflareAcme = {
       enable = true;
-      secretsFile = ./secrets-traefik.yaml;
+      secretsFile = ./secrets.yaml;
     };
     metrics.port = 8082;
   };
@@ -130,7 +132,7 @@
       dynamicConfigOptions.http =
         let
           files = builtins.filter (path: lib.pathIsRegularFile path && lib.hasSuffix ".nix" (toString path)) (
-            lib.filesystem.listFilesRecursive ./traefik
+            lib.filesystem.listFilesRecursive ./routes
           );
         in
         lib.mkMerge (

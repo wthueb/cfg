@@ -11,8 +11,16 @@ let
     "smtp-password"
     "oidc-hmac-secret"
     "oidc-issuer-private-key"
-  ]
-  ++ map (client: "client-${client.client_id}") cfg.clients;
+  ];
+  mkSecrets =
+    sopsFile: names:
+    lib.genAttrs (map (name: "authelia/${name}") names) (_: {
+      inherit sopsFile;
+      owner = instance.user;
+      group = instance.group;
+      mode = "0400";
+      restartUnits = [ "authelia-main.service" ];
+    });
 in
 {
   options.wthueb.services.authelia = {
@@ -24,7 +32,13 @@ in
     };
     secretsFile = lib.mkOption {
       type = lib.types.path;
-      description = "SOPS file containing Authelia and client secrets.";
+      description = "SOPS file containing Authelia service secrets.";
+    };
+    clientSecretsFile = lib.mkOption {
+      type = lib.types.path;
+      default = cfg.secretsFile;
+      defaultText = lib.literalExpression "config.wthueb.services.authelia.secretsFile";
+      description = "SOPS file containing Authelia OIDC client secrets.";
     };
   };
 
@@ -85,13 +99,9 @@ in
       after = [ "redis-authelia.service" ];
     };
 
-    sops.secrets = lib.genAttrs (map (name: "authelia/${name}") secretNames) (_: {
-      sopsFile = cfg.secretsFile;
-      owner = instance.user;
-      group = instance.group;
-      mode = "0400";
-      restartUnits = [ "authelia-main.service" ];
-    });
+    sops.secrets =
+      mkSecrets cfg.secretsFile secretNames
+      // mkSecrets cfg.clientSecretsFile (map (client: "client-${client.client_id}") cfg.clients);
 
     sops.templates."authelia-clients.yml" = {
       content = builtins.toJSON {
