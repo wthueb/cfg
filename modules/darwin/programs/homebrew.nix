@@ -16,6 +16,7 @@
         upgrade = true;
         cleanup = "zap"; # remove all formulae not listed
       };
+      greedyCasks = true;
     };
 
     home-manager.users.${username}.home.sessionPath = [ "${config.homebrew.prefix}/bin" ];

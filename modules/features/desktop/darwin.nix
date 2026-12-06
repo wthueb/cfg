@@ -54,10 +54,12 @@ in
           homebrew = {
             masApps = {
               "Bitwarden" = 1352778147;
+              "Home Assistant" = 1099568401;
               "WhatsApp Messenger" = 310633997;
             };
             casks = [
               "lyn"
+              "private-internet-access"
               "steam"
             ];
           };
