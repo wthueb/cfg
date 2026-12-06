@@ -157,7 +157,7 @@ in
 
     networking.firewall.allowedTCPPorts = lib.optional cfg.cadvisor.enable cfg.cadvisor.port;
 
-    services.prometheus.exporters.postfix.enable = lib.mkDefault config.services.postfix.enable;
+    services.prometheus.exporters.postfix.enable = config.services.postfix.enable;
 
     systemd.tmpfiles.rules = [ "d ${textfileDirectory} 0755 root root -" ];
 

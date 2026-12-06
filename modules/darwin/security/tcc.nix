@@ -154,10 +154,7 @@ in
 
   config = lib.mkMerge [
     {
-      wthueb.security.tcc = {
-        enable = lib.mkDefault (cfg.permissions != { });
-        permissions = homePermissions;
-      };
+      wthueb.security.tcc.permissions = homePermissions;
 
       assertions = [
         {

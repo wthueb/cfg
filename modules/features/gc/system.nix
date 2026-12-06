@@ -1,6 +1,5 @@
 {
   config,
-  lib,
   username,
   ...
 }:
@@ -11,11 +10,11 @@ in
   imports = [ ./options.nix ];
 
   home-manager.users.${username}.wthueb.gc = {
-    enable = lib.mkDefault cfg.enable;
-    store.automatic = lib.mkDefault cfg.store.automatic;
+    enable = cfg.enable;
+    store.automatic = cfg.store.automatic;
     generations = {
-      enable = lib.mkDefault cfg.generations.enable;
-      olderThan = lib.mkDefault cfg.generations.olderThan;
+      enable = cfg.generations.enable;
+      olderThan = cfg.generations.olderThan;
     };
   };
 }

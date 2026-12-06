@@ -83,4 +83,6 @@ in
   };
 
   security.pam.services.sudo_local.touchIdAuth = true;
+
+  wthueb.security.tcc.enable = true;
 }

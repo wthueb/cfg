@@ -24,7 +24,7 @@ in
   config = lib.mkIf (cfg.enable && pkgs.stdenv.isDarwin) {
     wthueb.programs.sketchybar.activeIntegrations.skhd = sketchybarStatus;
     wthueb.services.skhd = {
-      enable = lib.mkDefault true;
+      enable = true;
       package = pkgs.skhd-zig;
       config =
         lib.replaceStrings

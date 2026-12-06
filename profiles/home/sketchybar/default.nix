@@ -12,15 +12,15 @@ in
   config = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin (
     lib.mkMerge [
       {
-        wthueb.programs.sketchybar.enable = lib.mkIf config.wthueb.desktop.enable (lib.mkDefault true);
+        wthueb.programs.sketchybar.enable = lib.mkIf config.wthueb.desktop.enable true;
       }
       (lib.mkIf cfg.enable {
         home.packages = [ pkgs.nerd-fonts.sauce-code-pro ];
 
         wthueb.programs.sketchybar.integrations = {
-          yabai = lib.mkDefault true;
-          skhd = lib.mkDefault true;
-          amphetamine = lib.mkDefault true;
+          yabai = true;
+          skhd = true;
+          amphetamine = true;
         };
 
         xdg.configFile."sketchybar/bar_config.lua".text = ''

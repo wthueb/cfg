@@ -24,8 +24,8 @@ in
     {
       home-manager.users.${username}.wthueb = {
         desktop = {
-          enable = lib.mkDefault cfg.enable;
-          personal = lib.mkDefault cfg.personal;
+          enable = cfg.enable;
+          personal = cfg.personal;
         };
         programs.sketchybar.height = lib.mkIf (cfg.sketchybar.height != null) cfg.sketchybar.height;
       };
@@ -36,11 +36,11 @@ in
           wthueb.programs = {
             amphetamine.enable = true;
             keyboardcleantool.enable = true;
-            wezterm.muxServer.enable = lib.mkDefault true;
+            wezterm.muxServer.enable = true;
           };
           wthueb.services = {
             mouseless.enable = true;
-            yabai.enable = lib.mkDefault true;
+            yabai.enable = true;
           };
 
           environment.systemPackages = [ pkgs.iina ];

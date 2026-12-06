@@ -1,4 +1,4 @@
-{ inputs, lib, ... }:
+{ inputs, ... }:
 {
   imports = [ inputs.disko.nixosModules.disko ];
 
@@ -9,7 +9,7 @@
   };
 
   disko.devices.disk.main = {
-    device = lib.mkDefault "/dev/sda";
+    device = "/dev/sda";
     type = "disk";
     content = {
       type = "gpt";

@@ -51,12 +51,12 @@ in
           }
         ];
 
-        boot.growPartition = lib.mkDefault true;
-        fileSystems."/".autoResize = lib.mkDefault true;
+        boot.growPartition = true;
+        fileSystems."/".autoResize = true;
 
         networking.useDHCP = lib.mkDefault true;
 
-        nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";
+        nixpkgs.hostPlatform = "x86_64-linux";
 
         services.qemuGuest.enable = true;
       }

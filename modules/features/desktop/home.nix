@@ -24,13 +24,14 @@ in
 
         fonts.fontconfig.enable = true;
 
-        wthueb.programs.wezterm.enable = lib.mkDefault true;
-
+        wthueb.programs.wezterm.enable = true;
+      }
+      (lib.mkIf pkgs.stdenv.isDarwin {
         wthueb.services = {
           raycast.enable = pkgs.stdenv.isDarwin;
           thaw.enable = pkgs.stdenv.isDarwin;
         };
-      }
+      })
       (lib.mkIf cfg.personal {
         home.packages =
           (with pkgs; [

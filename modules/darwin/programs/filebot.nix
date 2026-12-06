@@ -4,6 +4,6 @@
 
   config = lib.mkIf config.wthueb.programs.filebot.enable {
     homebrew.casks = [ "filebot" ];
-    home-manager.users.${config.system.primaryUser}.wthueb.programs.filebot.enable = lib.mkDefault true;
+    home-manager.users.${config.system.primaryUser}.wthueb.programs.filebot.enable = true;
   };
 }

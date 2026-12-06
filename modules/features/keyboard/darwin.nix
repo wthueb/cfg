@@ -1,6 +1,5 @@
 {
   config,
-  lib,
   username,
   ...
 }:
@@ -15,8 +14,8 @@ in
 
   config = {
     home-manager.users.${username}.wthueb.keyboard = {
-      enable = lib.mkDefault cfg.enable;
-      yabaiBindings = lib.mkDefault config.wthueb.services.yabai.enable;
+      enable = cfg.enable;
+      yabaiBindings = config.wthueb.services.yabai.enable;
     };
 
     assertions = [
