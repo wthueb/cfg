@@ -55,7 +55,10 @@ in
   };
 
   wthueb = {
-    desktop.enable = true;
+    desktop = {
+      enable = true;
+      sketchybar.height = 45;
+    };
     gc.store.automatic = false;
     keyboard.enable = true;
     programs.determinate-nix.distributedBuilds = {

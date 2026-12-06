@@ -12,7 +12,7 @@ in
     enable = lib.mkEnableOption "SketchyBar with its Lua configuration";
     height = lib.mkOption {
       type = lib.types.ints.positive;
-      default = 45;
+      default = 32;
       description = "Bar height in pixels.";
     };
   };
