@@ -28,7 +28,10 @@ in
     };
     users.groups.ddclient = { };
 
-    sops.secrets.cloudflare-token.sopsFile = cfg.secretsFile;
+    sops.secrets.ddclient-cloudflare-token = {
+      key = "cloudflare-token";
+      sopsFile = cfg.secretsFile;
+    };
     sops.templates."ddclient.conf".content = ''
       cache=/var/lib/ddclient/ddclient.cache
       foreground=yes
@@ -44,7 +47,7 @@ in
       map (zone: ''
         protocol=cloudflare
         ttl=1
-        password=${config.sops.placeholder.cloudflare-token}
+        password=${config.sops.placeholder.ddclient-cloudflare-token}
         zone=${zone}
         ${zone}
       '') cfg.zones

@@ -67,16 +67,6 @@
     ];
   };
 
-  wthueb.services.ddclient = {
-    enable = true;
-    secretsFile = ./secrets-ddclient.yaml;
-    zones = [
-      "wi1.xyz"
-      "willsplex.com"
-      "willsjellyfin.com"
-    ];
-  };
-
   services.atd.enable = true;
 
   system.stateVersion = "24.11";
