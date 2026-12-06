@@ -27,15 +27,18 @@ let
   };
 in
 {
-  imports = [ ./hardware.nix ];
+  wthueb.proxmox-guest = {
+    enable = true;
+    i915-sriov = true;
+    swapSize = 4 * 1024;
+  };
 
-  wthueb.services.tailscale.enable = true;
+  wthueb.plex.enable = true;
+
   wthueb.services.podman = {
     enable = true;
     autoUpdate.enable = true;
   };
-
-  wthueb.plex.enable = true;
 
   virtualisation = {
     oci-containers.containers = {

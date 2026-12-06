@@ -5,10 +5,15 @@
   ...
 }:
 {
-  imports = [
-    ./hardware.nix
-    ./alloy.nix
-  ];
+  imports = [ ./alloy.nix ];
+
+  wthueb.proxmox-guest = {
+    enable = true;
+    i915-sriov = true;
+    swapSize = 32 * 1024;
+  };
+
+  boot.kernelModules = [ "ip_tables" ];
 
   wthueb.plex = {
     enable = true;
@@ -36,9 +41,7 @@
 
   services.postfix = {
     enable = true;
-    settings.main = {
-      myhostname = config.networking.hostName;
-    };
+    settings.main.myhostname = config.networking.hostName;
   };
 
   wthueb.exporters = {

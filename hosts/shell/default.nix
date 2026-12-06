@@ -1,13 +1,12 @@
 {
   imports = [
-    ./hardware.nix
-    ./files.nix
     ./authelia.nix
-    ./traefik.nix
+    ./files.nix
     ./traefik-tracing.nix
+    ./traefik.nix
   ];
 
-  wthueb.services.tailscale.enable = true;
+  wthueb.proxmox-guest.enable = true;
 
   system.stateVersion = "26.05";
 }

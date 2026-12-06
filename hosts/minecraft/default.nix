@@ -22,14 +22,11 @@ let
   };
 in
 {
-  imports = [
-    ./hardware.nix
-    inputs.nix-minecraft.nixosModules.minecraft-servers
-  ];
+  imports = [ inputs.nix-minecraft.nixosModules.minecraft-servers ];
+
+  wthueb.proxmox-guest.enable = true;
 
   nixpkgs.overlays = [ inputs.nix-minecraft.overlay ];
-
-  wthueb.services.tailscale.enable = true;
 
   services.minecraft-servers = {
     enable = true;
