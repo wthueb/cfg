@@ -10,7 +10,10 @@
     ./alloy.nix
   ];
 
-  wthueb.plex.enable = true;
+  wthueb.plex = {
+    enable = true;
+    openFirewall = true;
+  };
   wthueb.services.tailscale.enable = true;
 
   wthueb.nas.shares.data.path = "/volume1/data";

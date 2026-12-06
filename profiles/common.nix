@@ -8,7 +8,7 @@
 {
   networking.hostName = lib.mkIf (hostname != null) hostname;
 
-  wthueb.gc.enable = lib.mkDefault true;
+  wthueb.gc.enable = true;
 
   environment = {
     systemPackages = with pkgs; [

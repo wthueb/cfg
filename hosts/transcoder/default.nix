@@ -35,9 +35,7 @@ in
     autoUpdate.enable = true;
   };
 
-  wthueb.nas.shares.plex.path = "/volume1/plex";
-  users.groups.plex.gid = 5000;
-  users.users.${username}.extraGroups = [ "plex" ];
+  wthueb.plex.enable = true;
 
   virtualisation = {
     oci-containers.containers = {

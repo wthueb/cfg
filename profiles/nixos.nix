@@ -75,7 +75,7 @@ in
   wthueb.exporters.enable = true;
   wthueb.services.alloy = {
     enable = true;
-    lokiUrl = lib.mkDefault "http://${ida.networking.hostName}:${toString ida.services.loki.configuration.server.http_listen_port}/loki/api/v1/push";
+    lokiUrl = "http://${ida.networking.hostName}:${toString ida.services.loki.configuration.server.http_listen_port}/loki/api/v1/push";
   };
 
   systemd.settings.Manager.RunTimeWatchdogSec = "30s";

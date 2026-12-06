@@ -2,16 +2,16 @@
 {
   imports = [
     inputs.sops-nix.homeManagerModules.sops
-    ./darwin.nix
-    ./direnv.nix
     ./programs/bash.nix
     ./programs/brave.nix
+    ./programs/direnv.nix
     ./programs/filebot.nix
     ./programs/neomutt.nix
     ./programs/neovim.nix
     ./programs/nushell.nix
     ./programs/sketchybar.nix
     ./programs/wezterm.nix
+    ./security/tcc.nix
     ./services/bartender.nix
     ./services/bettermouse.nix
     ./services/raycast.nix
