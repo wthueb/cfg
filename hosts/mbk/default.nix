@@ -13,8 +13,6 @@
     swapSize = 32 * 1024;
   };
 
-  boot.kernelModules = [ "ip_tables" ];
-
   wthueb.plex = {
     enable = true;
     openFirewall = true;
