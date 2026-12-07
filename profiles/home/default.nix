@@ -6,10 +6,7 @@
   ...
 }:
 {
-  imports = [
-    ../../modules/home
-    ./sketchybar
-  ];
+  imports = [ ../../modules/home ];
 
   config = lib.mkMerge [
     {
@@ -165,7 +162,6 @@
       targets.darwin = {
         defaults = {
           NSGlobalDomain = {
-            _HIHideMenuBar = true;
             AppleInterfaceStyle = "Dark";
             AppleShowAllExtensions = true;
             KeyRepeat = 2;

@@ -314,6 +314,7 @@
           // nixpkgs.lib.optionalAttrs (system == "aarch64-darwin") {
             sketchybar-config = import ./modules/darwin/programs/sketchybar-test.nix {
               inherit (inputs.nix-darwin.lib) darwinSystem;
+              inherit (home-manager.lib) homeManagerConfiguration;
               homeManagerModule = home-manager.darwinModules.default;
               inherit (self.darwinConfigurations.wil-mac) pkgs;
             };
@@ -372,7 +373,7 @@
             };
           }
           // lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
-            sketchybar = import ./profiles/home/sketchybar/dev-shell.nix {
+            sketchybar = import ./modules/features/desktop/sketchybar/dev-shell.nix {
               pkgs = import inputs.nixpkgs-darwin ({ inherit system; } // nixpkgsConfig.nixpkgs);
             };
           };

@@ -9,25 +9,17 @@ let
   cfg = config.wthueb.desktop;
 in
 {
-  imports = [ ./options.nix ];
+  imports = [
+    ./options.nix
+    ./sketchybar
+  ];
 
-  options.wthueb.desktop = {
-    elgato = lib.mkEnableOption "Elgato applications";
-    sketchybar.height = lib.mkOption {
-      type = lib.types.nullOr lib.types.ints.positive;
-      default = null;
-      description = "Host override for the SketchyBar height in pixels. Null uses the Home Manager setting.";
-    };
-  };
+  options.wthueb.desktop.elgato = lib.mkEnableOption "Elgato applications";
 
   config = lib.mkMerge [
     {
-      home-manager.users.${username}.wthueb = {
-        desktop = {
-          enable = cfg.enable;
-          personal = cfg.personal;
-        };
-        programs.sketchybar.height = lib.mkIf (cfg.sketchybar.height != null) cfg.sketchybar.height;
+      home-manager.users.${username}.wthueb.desktop = {
+        inherit (cfg) enable personal;
       };
     }
     (lib.mkIf cfg.enable (

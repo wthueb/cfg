@@ -5,31 +5,22 @@
 }:
 let
   cfg = config.wthueb.programs.sketchybar;
-  sketchybar = config.programs.sketchybar;
-  hooks = {
-    yabai = "Yabai window_focus and title_change events";
-    skhd = "skhd mode labels on a skhd_status item";
-    amphetamine = "Amphetamine status in the bar configuration";
-  };
+  bar = config.programs.sketchybar;
 in
 {
   options.wthueb.programs.sketchybar = {
-    enable = lib.mkEnableOption "SketchyBar with shared bar height settings";
+    enable = lib.mkEnableOption "SketchyBar with a shared bar height";
     height = lib.mkOption {
       type = lib.types.ints.positive;
-      default = 32;
-      description = "Bar height in pixels, passed as SKETCHYBAR_HEIGHT to the managed bar and used for Yabai's top reservation.";
+      description = "Bar height in pixels. Required for the managed SketchyBar agent and passed to it as SKETCHYBAR_HEIGHT.";
     };
     managedServiceEnabled = lib.mkOption {
       type = lib.types.bool;
-      default = cfg.enable && sketchybar.enable && sketchybar.service.enable;
+      default = cfg.enable && bar.enable && bar.service.enable;
+      description = "Whether the SketchyBar launch agent is enabled through this module.";
       readOnly = true;
       internal = true;
     };
-    integrations = lib.mapAttrs (_: hook: lib.mkEnableOption hook) hooks;
-    activeIntegrations = lib.mapAttrs (
-      _: hook: lib.mkEnableOption "active ${hook}" // { internal = true; }
-    ) hooks;
   };
 
   config = {

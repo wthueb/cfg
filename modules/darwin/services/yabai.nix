@@ -12,11 +12,6 @@ in
 {
   options.wthueb.services.yabai = {
     enable = lib.mkEnableOption "Yabai with its window management rules and accessibility permission";
-    extraPackages = lib.mkOption {
-      type = lib.types.listOf lib.types.package;
-      default = [ ];
-      description = "Additional packages on Yabai's PATH for signal actions.";
-    };
     signals = lib.mkOption {
       type = lib.types.lines;
       default = "";
@@ -34,26 +29,7 @@ in
 
     services.yabai = {
       enable = true;
-
-      package =
-        let
-          makeWrapperArgs = [
-            "--prefix"
-            "PATH"
-            ":"
-            (lib.makeBinPath cfg.extraPackages)
-          ];
-        in
-        pkgs.symlinkJoin {
-          name = "yabai";
-          paths = [ yabai ];
-          nativeBuildInputs = [ pkgs.makeWrapper ];
-          postBuild = ''
-            wrapProgram $out/bin/yabai ${lib.escapeShellArgs makeWrapperArgs}
-          '';
-          inherit (yabai) meta;
-        };
-
+      package = yabai;
       enableScriptingAddition = true;
 
       config = {

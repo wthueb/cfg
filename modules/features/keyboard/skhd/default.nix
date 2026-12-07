@@ -7,22 +7,26 @@
 let
   cfg = config.wthueb.keyboard;
   skhd = config.wthueb.services.skhd;
-  sketchybar = config.wthueb.programs.sketchybar;
   weztermEnabled = config.programs.wezterm.enable;
-  sketchybarStatus =
-    skhd.enable
-    && cfg.yabaiBindings
-    && sketchybar.managedServiceEnabled
-    && sketchybar.integrations.skhd;
   statusCommand =
     label:
-    lib.optionalString sketchybarStatus " : sketchybar --set skhd_status label=${lib.escapeShellArg label}";
+    let
+      command = cfg.skhdModeCommand label;
+    in
+    lib.optionalString (command != "") " : ${command}";
 in
 {
-  options.wthueb.keyboard.yabaiBindings = lib.mkEnableOption "skhd shortcuts for Yabai";
+  options.wthueb.keyboard = {
+    yabaiBindings = lib.mkEnableOption "skhd shortcuts for Yabai";
+    skhdModeCommand = lib.mkOption {
+      type = lib.types.functionTo lib.types.str;
+      default = _: "";
+      description = "Command to run when entering a skhd mode, given the mode label (empty for the default mode).";
+      internal = true;
+    };
+  };
 
   config = lib.mkIf (cfg.enable && pkgs.stdenv.isDarwin) {
-    wthueb.programs.sketchybar.activeIntegrations.skhd = sketchybarStatus;
     wthueb.services.skhd = {
       enable = true;
       package = pkgs.skhd-zig;
@@ -52,8 +56,7 @@ in
           pkgs.yabai
           pkgs.jq
         ]
-        ++ lib.optional weztermEnabled config.programs.wezterm.package
-        ++ lib.optional sketchybarStatus config.programs.sketchybar.package;
+        ++ lib.optional weztermEnabled config.programs.wezterm.package;
     };
   };
 }

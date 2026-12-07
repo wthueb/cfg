@@ -26,7 +26,7 @@ in
   wthueb = {
     desktop = {
       enable = true;
-      sketchybar.height = 45;
+      barHeight = 45;
     };
     gc.store.automatic = false;
     keyboard.enable = true;

@@ -5,7 +5,7 @@ fi
 
 config_dir="${1:-$PWD/config}"
 if [[ $# == 0 && ! -x "$config_dir/sketchybarrc" ]]; then
-    config_dir="$PWD/profiles/home/sketchybar/config"
+    config_dir="$PWD/modules/features/desktop/sketchybar/config"
 fi
 if [[ ! -x "$config_dir/sketchybarrc" ]]; then
     printf 'No executable sketchybarrc in %s\n' "$config_dir" >&2
