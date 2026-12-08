@@ -6,6 +6,7 @@ local wifi = sbar.add("item", "wifi", {
     icon = { string = icons.wifi_disconnected },
     label = { width = 0 },
     update_freq = 10,
+    popup = { align = "right" },
 })
 
 local wifi_popup = sbar.add("item", "wifi.info", {
