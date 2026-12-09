@@ -43,7 +43,7 @@ $env.config.shell_integration = { # see osc_entries!: https://github.com/wezterm
     # reset_application_mode is escape \x1b[?1l and was added to help ssh work better
     reset_application_mode: true
 }
-$env.config.menus = [
+$env.config.menus ++= [
     {
         name: completion_menu
         only_buffer_difference: false
@@ -82,7 +82,7 @@ $env.config.menus = [
     }
 ]
 
-$env.config.keybindings = [
+$env.config.keybindings ++= [
     {
         name: fzf_history
         modifier: control
