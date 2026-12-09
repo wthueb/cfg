@@ -1,0 +1,289 @@
+--- a/src/bar.c
++++ b/src/bar.c
+@@ -2,6 +2,7 @@
+ #include "bar_manager.h"
+ #include "event.h"
+ #include "display.h"
++#include "display_nsscreen.h"
+ #include "misc/helpers.h"
+ #include "window.h"
+ 
+@@ -148,6 +149,11 @@
+   }
+ }
+ 
++static bool bar_item_truncates_at_notch(struct bar_item* item) {
++  return item->truncate_to_notch && item->position == POSITION_LEFT
++         && g_bar_manager.position == POSITION_TOP;
++}
++
+ void bar_draw(struct bar* bar, bool forced) {
+   if (bar->sid < 1 || bar->adid < 1) return;
+ 
+@@ -168,7 +174,9 @@
+     struct bar_item* bar_item = g_bar_manager.bar_items[i];
+     struct window* window = bar_item_get_window(bar_item, bar->adid);
+ 
+-    if (!bar_draws_item(bar, bar_item)){
++    bool truncates = bar_item_truncates_at_notch(bar_item);
++    if (!bar_draws_item(bar, bar_item)
++        || (truncates && CGPointEqualToPoint(window->origin, g_nirvana))) {
+       if (!CGPointEqualToPoint(window->origin, g_nirvana)) {
+         window_move(window, g_nirvana);
+       }
+@@ -197,7 +205,14 @@
+     }
+ 
+     CGContextClearRect(window->surface->context, window->frame);
+-    bar_item_draw(bar_item, window->surface->context);
++    CGFloat truncate_at = -1;
++    if (truncates) {
++      CGPoint shadow = bar_item_calculate_shadow_offsets(bar_item);
++      CGFloat width = window->frame.size.width - shadow.x - shadow.y;
++      if (width < bar_item_get_length(bar_item, true))
++        truncate_at = window->frame.size.width - shadow.y;
++    }
++    bar_item_draw(bar_item, window->surface->context, truncate_at);
+     CGContextFlush(window->surface->context);
+     if (!resized) window_flush(window);
+   }
+@@ -208,6 +223,24 @@
+   }
+ }
+ 
++static CGFloat bar_left_item_limit(struct bar* bar, uint32_t notch_width,
++                                   uint32_t center_length) {
++  CGFloat width = bar->window.frame.size.width;
++  CGFloat notch_left = display_nsscreen_notch_left(bar->did);
++  if (notch_left >= 0) return notch_left - g_bar_manager.margin;
++  if (notch_width) return (width - notch_width) / 2;
++
++  CGFloat limit = width - max(g_bar_manager.background.padding_right, 0)
++                  - bar_manager_length_for_bar_side(&g_bar_manager, bar, POSITION_RIGHT);
++  if (center_length) limit = fmin(limit, (width - center_length) / 2);
++  if (bar_manager_length_for_bar_side(&g_bar_manager, bar, POSITION_CENTER_RIGHT))
++    limit = fmin(limit, width / 2);
++  uint32_t center_left_length = bar_manager_length_for_bar_side(&g_bar_manager, bar,
++                                                               POSITION_CENTER_LEFT);
++  if (center_left_length) limit = fmin(limit, width / 2 - center_left_length);
++  return limit;
++}
++
+ static void bar_calculate_bounds_top_bottom(struct bar* bar) {
+   bool has_notch = workspace_display_notch_height(bar->did) > 0;
+   uint32_t notch_width = has_notch ? g_bar_manager.notch_width : 0;
+@@ -234,6 +267,7 @@
+ 
+   uint32_t* next_position = NULL;
+   uint32_t y = bar->window.frame.size.height / 2;
++  CGFloat left_limit = -1;
+ 
+   for (int i = 0; i < g_bar_manager.bar_item_count; i++) {
+     struct bar_item* bar_item = g_bar_manager.bar_items[i];
+@@ -280,6 +314,22 @@
+                                  max(shadow_offsets.x, 0),
+                                  y                                           );
+ 
++    if (bar_item_truncates_at_notch(bar_item)) {
++      if (left_limit < 0) left_limit = bar_left_item_limit(bar, notch_width, center_length);
++      CGFloat available = floor(left_limit - *next_position - shadow_offsets.y
++                                - max(bar_item->background.padding_right, 0));
++      if (available <= 0) {
++        struct window* window = bar_item_get_window(bar_item, bar->adid);
++        if (!CGPointEqualToPoint(window->origin, g_nirvana)) window_move(window, g_nirvana);
++        popup_set_drawing(&bar_item->popup, false);
++        if (bar_item->background.padding_left > 0)
++          *next_position -= bar_item->background.padding_left;
++        continue;
++      }
++      bar_item_display_length = fmin(bar_item_display_length, available);
++      bar_item_length = fmin(bar_item_length, available);
++    }
++
+     CGRect frame = {{bar->window.origin.x + *next_position
+                     - max(shadow_offsets.x, 0),
+                      bar->window.origin.y                 },
+--- a/src/bar_item.c
++++ b/src/bar_item.c
+@@ -35,6 +35,7 @@
+   bar_item->event_port = 0;
+   bar_item->shadow = false;
+   bar_item->scroll_texts = false;
++  bar_item->truncate_to_notch = false;
+   bar_item->mouse_over = false;
+ 
+   bar_item->has_const_width = false;
+@@ -714,12 +715,15 @@
+   background_clip_bar(&bar_item->label.background, offset, bar);
+ }
+ 
+-void bar_item_draw(struct bar_item* bar_item, CGContextRef context) {
++void bar_item_draw(struct bar_item* bar_item, CGContextRef context, CGFloat truncate_at) {
+   background_draw(&bar_item->background, context);
+   if (bar_item->type == BAR_COMPONENT_GROUP) return;
+ 
+   text_draw(&bar_item->icon, context);
+-  text_draw(&bar_item->label, context);
++  if (truncate_at >= 0)
++    text_draw_truncated(&bar_item->label, context, truncate_at);
++  else
++    text_draw(&bar_item->label, context);
+ 
+   if (bar_item->has_alias) alias_draw(&bar_item->alias, context);
+   if (bar_item->has_graph) graph_draw(&bar_item->graph, context);
+@@ -893,6 +897,7 @@
+                "\t\t\"padding_left\": %d,\n"
+                "\t\t\"padding_right\": %d,\n"
+                "\t\t\"scroll_texts\": \"%s\",\n"
++               "\t\t\"truncate_to_notch\": \"%s\",\n"
+                "\t\t\"width\": %d,\n"
+                "\t\t\"background\": {\n",
+                bar_item->name,
+@@ -906,6 +911,7 @@
+                bar_item->background.padding_left,
+                bar_item->background.padding_right,
+                format_bool(bar_item->scroll_texts),
++               format_bool(bar_item->truncate_to_notch),
+                bar_item->has_const_width ? bar_item->custom_width : -1);
+ 
+   background_serialize(&bar_item->background, "\t\t\t", rsp, true);
+@@ -1075,6 +1081,10 @@
+   } else if (token_equals(property, PROPERTY_SCROLL_TEXTS)) {
+     bar_item->scroll_texts = evaluate_boolean_state(get_token(&message),
+                                                     bar_item->scroll_texts);
++  } else if (token_equals(property, PROPERTY_TRUNCATE_TO_NOTCH)) {
++    bool truncate = evaluate_boolean_state(get_token(&message), bar_item->truncate_to_notch);
++    needs_refresh = truncate != bar_item->truncate_to_notch;
++    bar_item->truncate_to_notch = truncate;
+   } else if (token_equals(property, PROPERTY_WIDTH)) {
+     struct token token = get_token(&message);
+     if (token_equals(token, ARGUMENT_DYNAMIC)) {
+--- a/src/bar_item.h
++++ b/src/bar_item.h
+@@ -38,6 +38,7 @@
+   bool shadow;
+   bool has_const_width;
+   bool scroll_texts;
++  bool truncate_to_notch;
+   char align;
+   uint32_t custom_width;
+   uint32_t blur_radius;
+@@ -133,7 +134,7 @@
+ CGPoint bar_item_calculate_shadow_offsets(struct bar_item* bar_item);
+ uint32_t bar_item_calculate_bounds(struct bar_item* bar_item, uint32_t bar_height, uint32_t x, uint32_t y);
+ void* draw_item_proc(void* context);
+-void bar_item_draw(struct bar_item* bar_item, CGContextRef context);
++void bar_item_draw(struct bar_item* bar_item, CGContextRef context, CGFloat truncate_at);
+ bool bar_item_clip_needs_update_for_bar(struct bar_item* bar_item, struct bar* bar);
+ void bar_item_clip_bar(struct bar_item* bar_item, int offset, struct bar* bar);
+ bool bar_item_clips_bar(struct bar_item* bar_item);
+--- a/src/display_nsscreen.h
++++ b/src/display_nsscreen.h
+@@ -3,3 +3,4 @@
+ #include <stdint.h>
+ 
+ int display_nsscreen_top_inset(uint32_t did);
++double display_nsscreen_notch_left(uint32_t did);
+--- a/src/display_nsscreen.m
++++ b/src/display_nsscreen.m
+@@ -23,3 +23,19 @@
+ 
+   return -1;
+ }
++
++double display_nsscreen_notch_left(uint32_t did) {
++  if (@available(macOS 12.0, *)) {
++    @autoreleasepool {
++      for (NSScreen* screen in [NSScreen screens]) {
++        NSNumber* screen_number = screen.deviceDescription[@"NSScreenNumber"];
++        if (screen_number.unsignedIntValue != did) continue;
++
++        NSRect left = screen.auxiliaryTopLeftArea;
++        if (!NSIsEmptyRect(left)) return NSMaxX(left) - NSMinX(screen.frame);
++        break;
++      }
++    }
++  }
++  return -1;
++}
+--- a/src/misc/defines.h
++++ b/src/misc/defines.h
+@@ -70,6 +70,7 @@
+ #define PROPERTY_SCALE                         "scale"
+ #define PROPERTY_STRING                        "string"
+ #define PROPERTY_SCROLL_TEXTS                  "scroll_texts"
++#define PROPERTY_TRUNCATE_TO_NOTCH             "truncate_to_notch"
+ #define PROPERTY_SCROLL_DURATION               "scroll_duration"
+ 
+ #define PROPERTY_COLOR_HEX                     "hex"
+--- a/src/text.c
++++ b/src/text.c
+@@ -1,4 +1,5 @@
+ #include "text.h"
++#include "text_truncation.h"
+ #include "bar_manager.h"
+ 
+ static void text_calculate_truncated_width(struct text* text, CFDictionaryRef attributes) {
+@@ -363,6 +364,21 @@
+   CGContextRestoreGState(context);
+ }
+ 
++void text_draw_truncated(struct text* text, CGContextRef context, CGFloat right_edge) {
++  if (!text->drawing) return;
++
++  CGFloat width = right_edge - text->bounds.origin.x - text->padding_left - text->padding_right;
++  CTLineRef line = text_create_truncated_line(text->line.line, text->font.ct_font, width);
++  if (!line) return;
++
++  struct text fitted = *text;
++  fitted.line.line = line;
++  fitted.max_chars = 0;
++  fitted.scroll = 0;
++  text_draw(&fitted, context);
++  CFRelease(line);
++}
++
+ void text_serialize(struct text* text, char* indent, FILE* rsp) {
+   char align[32] = { 0 };
+   switch (text->align) {
+--- a/src/text.h
++++ b/src/text.h
+@@ -48,6 +48,7 @@
+ bool text_animate_scroll(struct text* text);
+ void text_calculate_bounds(struct text* text, uint32_t x, uint32_t y);
+ void text_draw(struct text* text, CGContextRef context);
++void text_draw_truncated(struct text* text, CGContextRef context, CGFloat right_edge);
+ void text_destroy(struct text* text);
+ 
+ void text_serialize(struct text* text, char* indent, FILE* rsp);
+--- /dev/null
++++ b/src/text_truncation.h
+@@ -0,0 +1,28 @@
++#pragma once
++#include <CoreText/CoreText.h>
++
++static inline CTLineRef text_create_truncated_line(CTLineRef line, CTFontRef font, CGFloat width) {
++  if (width <= 0) return NULL;
++  if (CTLineGetTypographicBounds(line, NULL, NULL, NULL) <= width)
++    return CFRetain(line);
++
++  const void* keys[] = { kCTFontAttributeName, kCTForegroundColorFromContextAttributeName };
++  const void* values[] = { font, kCFBooleanTrue };
++  CFDictionaryRef attributes = CFDictionaryCreate(NULL, keys, values, 2,
++                                    &kCFTypeDictionaryKeyCallBacks,
++                                    &kCFTypeDictionaryValueCallBacks);
++  CFAttributedStringRef ellipsis = CFAttributedStringCreate(NULL, CFSTR("…"), attributes);
++  CTLineRef token = CTLineCreateWithAttributedString(ellipsis);
++  CFRelease(ellipsis);
++  CFRelease(attributes);
++
++  if (CTLineGetTypographicBounds(token, NULL, NULL, NULL) > width) {
++    CFRelease(token);
++    return NULL;
++  }
++
++  CTLineRef truncated = CTLineCreateTruncatedLine(line, width, kCTLineTruncationEnd, token);
++  if (!truncated) return token;
++  CFRelease(token);
++  return truncated;
++}

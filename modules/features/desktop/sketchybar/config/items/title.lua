@@ -7,6 +7,7 @@ local title = sbar.add("item", "title", {
     position = "left",
     icon = { drawing = false },
     associated_display = "active",
+    truncate_to_notch = true,
 })
 
 local title_popup = sbar.add("item", "title.info", {
@@ -40,7 +41,7 @@ local function update_title()
         end
 
         title_popup:set({ label = { string = full_title } })
-        title:set({ label = { string = string.sub(full_title, 1, 75) } })
+        title:set({ label = { string = full_title } })
     end)
 end
 

@@ -42,3 +42,15 @@ Manual regression checks:
   covers the bar and that the bar becomes clickable again after dismissal.
 - Check Siri on each display and with the native menu already visible.
 - Check normal fullscreen behavior (`show_in_fullscreen` remains unchanged).
+
+# Notch-aware window title
+
+`truncate-to-notch.patch` adds `truncate_to_notch = true` for left-side items
+on top bars. The layout uses the display's safe area from `NSScreen` and the
+item's position after the items to its left. On a display without a notch it
+reserves room for visible center and right items instead.
+
+Core Text adds a single `…` only when the label must be shortened. The full
+label is preserved for queries and the title's hover popup. The Nix check phase
+runs `tests/text-truncation.c` for fitting text, ellipsis placement, and very
+narrow widths.
