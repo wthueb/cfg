@@ -11,8 +11,9 @@
     {
       inherit (unstable)
         carapace
+        cadvisor # 0.57.0+
+        grafana-loki # 3.7.10+
         neovim
-        neovim-unwrapped
         nil
         nushell
         nushellPlugins
@@ -28,13 +29,13 @@
   (final: prev: {
     yabai = prev.yabai.overrideAttrs (
       finalAttrs: old: {
-        version = "7.3.4";
+        version = "7.11.0";
 
         src = final.fetchFromGitHub {
           owner = "Christian-SC26";
           repo = "yabai";
           tag = "v${finalAttrs.version}";
-          hash = "sha256-hHgPo8AQTxPnYlO1vPrBgDigzGHu7XHFqJywX57LK5s=";
+          hash = "sha256-rDvBnTbHw6L4Get6SiXMhHIgYeOv/8zZs2X8D/vwQxg=";
         };
 
         meta = old.meta // {
@@ -46,30 +47,6 @@
   })
   (_: prev: {
     sketchybar = import ./packages/sketchybar prev.sketchybar;
-  })
-  (final: prev: {
-    cadvisor = prev.cadvisor.overrideAttrs (
-      finalAttrs: _: {
-        version = "0.57.0";
-
-        src = final.fetchFromGitHub {
-          owner = "google";
-          repo = "cadvisor";
-          rev = "v${finalAttrs.version}";
-          hash = "sha256-9HeiSO6yedDpv6YUAdZU7CqfGkun4ugZs4RbSZ51MPU=";
-        };
-
-        vendorHash = "sha256-zPn7CqSw+SW0Air5dEs+/wNwNAJjd5XX7wC3hrOHJQU=";
-      }
-    );
-  })
-  (final: prev: {
-    grafana-loki = prev.grafana-loki.overrideAttrs (old: {
-      postPatch = (old.postPatch or "") + ''
-        substituteInPlace vendor/github.com/grafana/dskit/tracing/otel.go \
-          --replace-fail '"go.opentelemetry.io/otel/semconv/v1.39.0"' '"go.opentelemetry.io/otel/semconv/v1.43.0"'
-      '';
-    });
   })
   (final: prev: {
     # web.archive.org tweaks out sometimes
