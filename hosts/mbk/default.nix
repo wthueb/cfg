@@ -5,7 +5,10 @@
   ...
 }:
 {
-  imports = [ ./alloy.nix ];
+  imports = [
+    ./alloy.nix
+    ./wastebin.nix
+  ];
 
   wthueb.proxmox-guest = {
     enable = true;
