@@ -7,7 +7,7 @@
 let
   cfg = config.wthueb.keyboard;
   skhd = config.wthueb.services.skhd;
-  weztermEnabled = config.programs.wezterm.enable;
+  weztermApp = "${config.home.homeDirectory}/${config.targets.darwin.copyApps.directory}/WezTerm.app";
   statusCommand =
     label:
     let
@@ -46,17 +46,15 @@ in
             (statusCommand "")
             (statusCommand "modify window")
             (statusCommand "resize window")
-            (lib.optionalString weztermEnabled "alt - return : wezterm")
+            (lib.optionalString config.programs.wezterm.enable "alt - return : /usr/bin/open -a ${lib.escapeShellArg weztermApp}")
           ]
           (
             builtins.readFile ./skhdrc + lib.optionalString cfg.yabaiBindings (builtins.readFile ./yabai.skhdrc)
           );
-      extraPackages =
-        lib.optionals cfg.yabaiBindings [
-          pkgs.yabai
-          pkgs.jq
-        ]
-        ++ lib.optional weztermEnabled config.programs.wezterm.package;
+      extraPackages = lib.optionals cfg.yabaiBindings [
+        pkgs.yabai
+        pkgs.jq
+      ];
     };
   };
 }
