@@ -1,6 +1,5 @@
 {
   config,
-  pkgs,
   lib,
   username,
   ...
@@ -34,8 +33,6 @@ in
             mouseless.enable = true;
             yabai.enable = true;
           };
-
-          environment.systemPackages = [ pkgs.iina ];
 
           homebrew.casks = [
             "cleanshot" # not in nixpkgs

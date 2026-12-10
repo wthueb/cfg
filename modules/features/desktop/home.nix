@@ -31,6 +31,8 @@ in
           raycast.enable = pkgs.stdenv.isDarwin;
           thaw.enable = pkgs.stdenv.isDarwin;
         };
+
+        home.packages = [ pkgs.iina ];
       })
       (lib.mkIf cfg.personal {
         home.packages =
