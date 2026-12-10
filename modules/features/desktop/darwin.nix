@@ -35,8 +35,8 @@ in
           };
 
           homebrew.casks = [
-            "cleanshot" # not in nixpkgs
             "macfuse" # not in nixpkgs
+            "macshot" # not in nixpkgs
           ];
         }
         (lib.mkIf cfg.personal {
