@@ -3,7 +3,7 @@
   services.wastebin = {
     enable = true;
     settings = {
-      WASTEBIN_ADDRESS_PORT = "127.0.0.1:8088";
+      WASTEBIN_ADDRESS_PORT = "0.0.0.0:8088";
       WASTEBIN_BASE_URL = "https://paste.wi1.xyz";
     };
     secretFile = config.sops.templates."wastebin.env".path;
