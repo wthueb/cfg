@@ -13,9 +13,7 @@ git clone https://github.com/wthueb/cfg.git ~/.cfg
 # nix run nixpkgs#release-XX.XX -- switch --flake ~/.cfg
 ```
 
-Host accounts are selected with `username` in `flake.nix` (`mkSystem` defaults to `wil`).
-The `work` Darwin configuration uses `whuebner` and leaves the hostname to MDM
-(`hostname = null`). Select it explicitly when rebuilding locally:
+or for `work`:
 
 ```nushell
 sudo darwin-rebuild switch --flake ~/.cfg#work

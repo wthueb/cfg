@@ -181,6 +181,11 @@
           system = "x86_64-linux";
         };
 
+        nixosConfigurations.zipline = mkSystem {
+          name = "zipline";
+          system = "x86_64-linux";
+        };
+
         nixosConfigurations.iso = nixpkgs.lib.nixosSystem {
           system = "x86_64-linux";
 
@@ -281,6 +286,11 @@
             transcoder = {
               hostname = "transcoder";
               profiles.system.path = deploy-rs.lib.x86_64-linux.activate.nixos self.nixosConfigurations.transcoder;
+            };
+
+            zipline = {
+              hostname = "zipline";
+              profiles.system.path = deploy-rs.lib.x86_64-linux.activate.nixos self.nixosConfigurations.zipline;
             };
 
             # drake = {

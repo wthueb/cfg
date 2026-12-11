@@ -1,7 +1,7 @@
 { inputs }:
 [
   (
-    final: prev:
+    final: _:
     let
       unstable = import inputs.nixpkgs-unstable {
         system = final.stdenv.hostPlatform.system;
@@ -23,6 +23,7 @@
         wezterm
         yabai
         zig_0_17
+        zipline # CVE fixes
         ;
     }
   )
