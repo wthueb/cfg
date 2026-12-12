@@ -25,6 +25,11 @@
         zig_0_17
         zipline # CVE fixes
         ;
+
+      diffnav = unstable.diffnav.overrideAttrs (old: {
+        version = "custom-${inputs.diffnav.shortRev}";
+        src = inputs.diffnav;
+      });
     }
   )
   (final: prev: {

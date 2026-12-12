@@ -88,6 +88,10 @@
       url = "github:catppuccin/neomutt/main";
       flake = false;
     };
+    diffnav = {
+      url = "github:wthueb/diffnav/main";
+      flake = false;
+    };
 
     # deduped inputs
     flake-compat.url = "github:edolstra/flake-compat";

@@ -200,6 +200,23 @@
         "url": "https://install.determinate.systems/determinate-nixd/tag/v3.24.5/x86_64-linux"
       }
     },
+    "diffnav": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797055863,
+        "narHash": "sha256-uGDQ0soMeF4Byzl7cUEG+enLGVJGpzPhRkRTPLK+A54=",
+        "owner": "wthueb",
+        "repo": "diffnav",
+        "rev": "83d67e76b72264fc451f45cfa181492a070ea749",
+        "type": "github"
+      },
+      "original": {
+        "owner": "wthueb",
+        "ref": "main",
+        "repo": "diffnav",
+        "type": "github"
+      }
+    },
     "disko": {
       "inputs": {
         "nixpkgs": [
@@ -742,6 +759,7 @@
         "codex-lb": "codex-lb",
         "deploy-rs": "deploy-rs",
         "determinate": "determinate",
+        "diffnav": "diffnav",
         "disko": "disko",
         "flake-compat": "flake-compat_2",
         "flake-parts": "flake-parts_3",
