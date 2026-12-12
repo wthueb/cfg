@@ -1,15 +1,15 @@
 import type { ExtensionAPI, ExtensionCommandContext } from "@earendil-works/pi-coding-agent";
 import { getAgentDir } from "@earendil-works/pi-coding-agent";
-import { readFile, writeFile } from "node:fs/promises";
+import { readdir, readFile, stat, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 
 type PackageEntry = string | { source: string; [key: string]: unknown };
-type Settings = Record<string, unknown> & { packages?: PackageEntry[] };
+type Settings = Record<string, unknown>;
+type SettingsChange = { filename: string; settings: Settings; keys: string[] };
 
-const agentDir = getAgentDir();
-const manifestPath = join(agentDir, "settings-sync.json");
-const settingsPath = join(agentDir, "settings.json");
+const syncSuffix = ".sync.json";
+const piSettingsFilename = "settings.json";
 
 function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -20,25 +20,29 @@ function sourceOf(entry: PackageEntry): string {
 }
 
 function parseSettings(content: string, filename: string): Settings {
-  const settings: unknown = JSON.parse(content);
+  let settings: unknown;
+  try {
+    settings = JSON.parse(content);
+  } catch (error) {
+    throw new Error(`${filename} contains invalid JSON`, { cause: error });
+  }
 
   if (!isObject(settings)) {
     throw new Error(`${filename} must contain a JSON object`);
   }
+  return settings;
+}
 
-  if (
-    settings.packages !== undefined &&
-    (!Array.isArray(settings.packages) ||
-      settings.packages.some((entry: unknown) => {
-        const source =
-          typeof entry === "string" ? entry : isObject(entry) ? entry.source : undefined;
-        return typeof source !== "string" || !source.trim();
-      }))
-  ) {
+function packagesOf(settings: Settings, filename: string): PackageEntry[] | undefined {
+  const { packages } = settings;
+  if (packages === undefined) return undefined;
+  if (!Array.isArray(packages) || !packages.every((entry: unknown): entry is PackageEntry => {
+    const source = typeof entry === "string" ? entry : isObject(entry) ? entry.source : undefined;
+    return typeof source === "string" && !!source.trim();
+  })) {
     throw new Error(`${filename} contains an invalid packages value`);
   }
-
-  return settings as Settings;
+  return packages;
 }
 
 function mergeObjects(
@@ -55,55 +59,62 @@ function mergeObjects(
   );
 }
 
-function mergeSettings(settings: Settings, shared: Settings): Settings {
-  const merged = mergeObjects(settings, shared) as Settings;
+function mergePiSettings(local: Settings, shared: Settings, manifest: string): Settings {
+  const packages = [...(packagesOf(local, piSettingsFilename) ?? [])];
+  const sharedPackages = packagesOf(shared, manifest);
+  const merged = mergeObjects(local, shared);
+  if (sharedPackages === undefined) return merged;
 
-  if (shared.packages !== undefined) {
-    const packages = [...(settings.packages ?? [])];
-    const existing = new Set(packages.map(sourceOf));
-
-    for (const entry of shared.packages) {
-      const source = sourceOf(entry);
-      if (existing.has(source)) continue;
-      packages.push(entry);
-      existing.add(source);
-    }
-
-    merged.packages = packages;
+  const existing = new Set(packages.map(sourceOf));
+  for (const entry of sharedPackages) {
+    const source = sourceOf(entry);
+    if (existing.has(source)) continue;
+    packages.push(entry);
+    existing.add(source);
   }
-
-  return merged;
+  return { ...merged, packages };
 }
 
-async function readConfiguration(): Promise<{
-  settings: Settings;
-  changes: string[];
-}> {
-  const shared = parseSettings(await readFile(manifestPath, "utf8"), "settings-sync.json");
-  let localContent: string;
-
+async function readLocalSettings(agentDir: string, filename: string): Promise<Settings | undefined> {
   try {
-    localContent = await readFile(settingsPath, "utf8");
+    return parseSettings(await readFile(join(agentDir, filename), "utf8"), filename);
   } catch (error) {
     if (!isObject(error) || error.code !== "ENOENT") throw error;
-    localContent = "{}";
+    return undefined;
   }
-
-  const local = parseSettings(localContent, "settings.json");
-  const settings = mergeSettings(local, shared);
-  const changes = Object.keys(shared).filter(
-    (key) => !isDeepStrictEqual(local[key], settings[key]),
-  );
-
-  return { settings, changes };
 }
 
-async function synchronizeSettings(): Promise<string[]> {
-  const { settings, changes } = await readConfiguration();
-  if (changes.length === 0) return [];
+async function readConfiguration(agentDir: string): Promise<SettingsChange[]> {
+  const entries = await readdir(agentDir, { withFileTypes: true });
+  const changes: SettingsChange[] = [];
 
-  await writeFile(settingsPath, `${JSON.stringify(settings, null, 2)}\n`, "utf8");
+  for (const entry of entries.sort((a, b) => a.name.localeCompare(b.name))) {
+    if (!entry.name.endsWith(syncSuffix)) continue;
+    const manifestPath = join(agentDir, entry.name);
+    if (!entry.isFile() && !(entry.isSymbolicLink() && (await stat(manifestPath)).isFile())) continue;
+
+    const filename = `${entry.name.slice(0, -syncSuffix.length)}.json`;
+    const shared = parseSettings(await readFile(manifestPath, "utf8"), entry.name);
+    const local = await readLocalSettings(agentDir, filename);
+    const settings = filename === piSettingsFilename
+      ? mergePiSettings(local ?? {}, shared, entry.name)
+      : mergeObjects(local ?? {}, shared);
+    const keys = Object.keys(shared).filter((key) => !isDeepStrictEqual(local?.[key], settings[key]));
+    if (local === undefined || keys.length > 0) changes.push({ filename, settings, keys });
+  }
   return changes;
+}
+
+async function synchronizeSettings(agentDir: string): Promise<SettingsChange[]> {
+  const changes = await readConfiguration(agentDir);
+  for (const { filename, settings } of changes) {
+    await writeFile(join(agentDir, filename), `${JSON.stringify(settings, null, 2)}\n`, { mode: 0o600 });
+  }
+  return changes;
+}
+
+function summarizeChanges(changes: SettingsChange[]): string {
+  return changes.map(({ filename, keys }) => keys.length ? `${filename} (${keys.join(", ")})` : filename).join("; ");
 }
 
 export default function (pi: ExtensionAPI) {
@@ -111,15 +122,15 @@ export default function (pi: ExtensionAPI) {
   let syncRunning = false;
 
   const command = {
-    description: "Merge shared settings from settings-sync.json",
+    description: "Merge shared settings from *.sync.json files",
     handler: async (_args: string, ctx: ExtensionCommandContext) => {
       if (syncRunning) return;
       syncRunning = true;
 
-      let changes: string[];
+      let changes: SettingsChange[];
 
       try {
-        changes = await synchronizeSettings();
+        changes = await synchronizeSettings(getAgentDir());
       } catch (error) {
         syncRunning = false;
         ctx.ui.notify(
@@ -135,8 +146,8 @@ export default function (pi: ExtensionAPI) {
         return;
       }
 
-      ctx.ui.notify(`Synchronized shared settings: ${changes.join(", ")}`, "info");
-      if (changes.includes("tuiMode")) {
+      ctx.ui.notify(`Synchronized shared settings: ${summarizeChanges(changes)}`, "info");
+      if (changes.some(({ filename, keys }) => filename === piSettingsFilename && keys.includes("tuiMode"))) {
         ctx.ui.notify("Restart Pi to apply the new tuiMode", "info");
       }
 
@@ -158,11 +169,11 @@ export default function (pi: ExtensionAPI) {
     if (event.reason !== "startup" || syncQueued) return;
 
     try {
-      const { changes } = await readConfiguration();
+      const changes = await readConfiguration(getAgentDir());
       if (changes.length === 0) return;
 
       syncQueued = true;
-      ctx.ui.notify(`Synchronizing shared settings: ${changes.join(", ")}`, "info");
+      ctx.ui.notify(`Synchronizing shared settings: ${summarizeChanges(changes)}`, "info");
       pi.sendUserMessage("/settings-sync", { expandPromptTemplates: true });
     } catch (error) {
       ctx.ui.notify(
