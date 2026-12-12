@@ -78,9 +78,14 @@ M.keys = {
         action = session.show(),
     },
     {
-        mods = "SHIFT",
-        key = "Enter",
-        action = wezterm.action.SendString("\x1b[13;2u"),
+        mods = "CTRL|SHIFT",
+        key = "g",
+        action = wezterm.action.SendString("\x1b[103;6u"),
+    },
+    {
+        mods = "CTRL",
+        key = "m",
+        action = wezterm.action.SendString("\x1b[109;7u"),
     },
 }
 
