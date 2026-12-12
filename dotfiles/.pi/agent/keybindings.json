@@ -1,0 +1,11 @@
+{
+  "$schema": "https://pi.dev/schemas/keybindings.schema.json",
+  "tui.altScreen.halfPageUp": "ctrl+u",
+  "tui.altScreen.halfPageDown": "ctrl+d",
+  "tui.altScreen.top": "ctrl+g",
+  "tui.altScreen.bottom": "ctrl+shift+g",
+  "app.editor.external": "ctrl+space",
+  "app.model.cycleForward": "ctrl+alt+m",
+  "tui.altScreen.previousPrompt": "ctrl+p",
+  "tui.altScreen.nextPrompt": "ctrl+n"
+}
