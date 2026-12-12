@@ -1,7 +1,7 @@
 { theme, ... }:
 {
   routers.plex = {
-    rule = "Host(`plex.wi1.xyz`) || Host(`willsplex.com`)";
+    rule = "Host(`willsplex.com`)";
     service = "plex";
     entryPoints = [
       "web"

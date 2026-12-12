@@ -1,7 +1,7 @@
 { ... }:
 {
   routers.jellyfin = {
-    rule = "Host(`jellyfin.wi1.xyz`) || Host(`willsjellyfin.com`)";
+    rule = "Host(`willsjellyfin.com`)";
     service = "jellyfin";
   };
 
