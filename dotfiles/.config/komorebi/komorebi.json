@@ -18,9 +18,7 @@
 
   "monitors": [
     {
-      "workspaces": [
-        { "name": "1", "layout": "Columns" }
-      ]
+      "workspaces": [{ "name": "1", "layout": "Columns" }]
     },
     {
       "workspaces": [

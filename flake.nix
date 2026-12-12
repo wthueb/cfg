@@ -392,6 +392,10 @@
             projectRootFile = "flake.nix";
 
             programs.nixfmt.enable = true;
+            programs.prettier = {
+              enable = true;
+              includes = [ "*.json" ];
+            };
             programs.stylua.enable = true;
 
             settings.formatter.alloy = {
