@@ -4,14 +4,14 @@
 [SketchyBar #850](https://github.com/FelixKratz/SketchyBar/issues/850#issuecomment-6815768799)
 and [StableBar #369](https://github.com/Seb-GRAF/StableBar/pull/369).
 
-On affected displays, MenuBarAgent places an invisible reveal strip at window
-level 25. SketchyBar normally stays at its configured `topmost = "window"`
-level. While a strip exists and the native menu is hidden, the patch raises
-that display's bar, brackets, and items to level 26. A visible or sliding
-MenuBarAgent menu at level 24 restores the configured level, allowing normal
-reveal. Window Server's level-24 `Menubar` windows are ignored: on macOS 27.2.1
-they can remain onscreen after the native menu hides and otherwise prevent
-SketchyBar from rising above the reveal strip.
+On affected displays, SketchyBar keeps its bar, brackets, and items one level
+above the last observed MenuBarAgent reveal strip (usually level 26), even if
+the strip disappears from the window list during a Space switch. Within one
+point of the display's top edge, the pointer lowers the bar to its configured
+`topmost = "window"` level so the strip can receive hover. A visible or sliding
+native menu at level 24 keeps the bar low after the pointer leaves the edge.
+On macOS 27.2.1, Window Server can own that menu. Its window is ignored while
+the strip is present, so a closing or stale menu doesn't keep the bar low.
 
 Siri's notch overlay also uses level 25. An onscreen `Siri` window at that
 level or above intersecting the display's upper 50 points restores the
@@ -30,8 +30,9 @@ The timer pauses work during sleep and is released on configuration reload.
 The overlay builds SketchyBar 2.24.1 from the pinned unstable input and runs
 `tests/menu-bar-strip.c` during its Nix check phase. Tests cover display-local
 strips, visible/sliding/hidden menus, unrelated windows, full-display shields,
-displays with negative coordinates, Siri overlay geometry, ordinary Siri app
-windows, and layer restoration when Siri and the native menu overlap.
+displays with negative coordinates, top-edge hover, Siri overlay geometry,
+ordinary Siri app windows, layer changes, and layer restoration after missing
+strip samples or overlapping overlays.
 
 Manual regression checks:
 

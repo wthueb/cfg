@@ -1,15 +1,15 @@
 --- a/src/bar.h
 +++ b/src/bar.h
 @@ -9,0 +10,3 @@
-+  bool menu_bar_raised;
-+  bool native_menu_shown;
-+  bool siri_shown;
++  int reveal_strip_layer;
++  uint32_t menu_bar_level;
++  bool menu_bar_overlay_shown;
 --- a/src/bar.c
 +++ b/src/bar.c
 @@ -86 +86,3 @@
 -  window_set_level(&bar->window, g_bar_manager.window_level);
-+  uint32_t level = bar->menu_bar_raised ? kCGStatusWindowLevel + 1
-+                                        : g_bar_manager.window_level;
++  uint32_t level = bar->menu_bar_level ? bar->menu_bar_level
++                                      : g_bar_manager.window_level;
 +  window_set_level(&bar->window, level);
 @@ -99 +101 @@
 -    window_set_level(window, g_bar_manager.window_level);
@@ -41,55 +41,64 @@
 +  }
 --- /dev/null
 +++ b/src/menu_bar_strip.h
-@@ -0,0 +1,45 @@
+@@ -0,0 +1,54 @@
 +#pragma once
 +#include <CoreGraphics/CoreGraphics.h>
 +#include <stdbool.h>
 +
 +#define MENU_BAR_REVEAL_STRIP 1
-+#define MENU_BAR_SHOWN 2
++#define MENU_BAR_AGENT_SHOWN 2
 +#define MENU_BAR_SIRI_SHOWN 4
++#define MENU_BAR_WINDOW_SERVER_SHOWN 8
 +
 +static inline unsigned menu_bar_strip_classify(CGRect bounds, int layer,
-+                                               bool menu_bar_agent,
-+                                               CGRect display) {
++                                               CFStringRef owner, CGRect display) {
++  if (!owner) return 0;
++  if (layer >= kCGStatusWindowLevel && CFEqual(owner, CFSTR("Siri"))) {
++    CGRect top = CGRectMake(CGRectGetMinX(display), CGRectGetMinY(display),
++                            display.size.width, 50);
++    return !CGRectIsEmpty(bounds) && CGRectIntersectsRect(bounds, top)
++           ? MENU_BAR_SIRI_SHOWN : 0;
++  }
++
 +  if (CGRectGetMinX(bounds) > CGRectGetMinX(display) + 1
 +      || CGRectGetMaxX(bounds) < CGRectGetMaxX(display) - 1
 +      || CGRectGetMinY(bounds) > CGRectGetMinY(display) + 1) return 0;
 +
-+  unsigned state = 0;
-+  if (menu_bar_agent && layer == kCGMainMenuWindowLevel
-+      && CGRectGetMaxY(bounds) > CGRectGetMinY(display) + 1)
-+    state |= MENU_BAR_SHOWN;
-+  if (menu_bar_agent && layer >= kCGStatusWindowLevel
-+      && CGRectGetMinY(bounds) >= CGRectGetMinY(display) - 1
-+      && bounds.size.height > 0 && bounds.size.height < display.size.height / 4)
-+    state |= MENU_BAR_REVEAL_STRIP;
-+  return state;
++  bool agent = CFEqual(owner, CFSTR("MenuBarAgent"));
++  bool menu_height = bounds.size.height > 0 && bounds.size.height < display.size.height / 4;
++  if (layer == kCGMainMenuWindowLevel && CGRectGetMaxY(bounds) > CGRectGetMinY(display) + 1) {
++    if (agent) return MENU_BAR_AGENT_SHOWN;
++    if (menu_height && CFEqual(owner, CFSTR("Window Server")))
++      return MENU_BAR_WINDOW_SERVER_SHOWN;
++  }
++  if (agent && layer >= kCGStatusWindowLevel && menu_height
++      && CGRectGetMinY(bounds) >= CGRectGetMinY(display) - 1)
++    return MENU_BAR_REVEAL_STRIP;
++  return 0;
 +}
 +
-+static inline bool menu_bar_strip_siri_visible(CGRect bounds, int layer,
-+                                               bool siri, CGRect display) {
-+  CGRect top = CGRectMake(CGRectGetMinX(display), CGRectGetMinY(display),
-+                          display.size.width, 50);
-+  return siri && layer >= kCGStatusWindowLevel
-+      && !CGRectIsEmpty(bounds) && CGRectIntersectsRect(bounds, top);
++static inline bool menu_bar_strip_overlay_shown(unsigned state) {
++  return (state & (MENU_BAR_AGENT_SHOWN | MENU_BAR_SIRI_SHOWN))
++      || ((state & MENU_BAR_WINDOW_SERVER_SHOWN) && !(state & MENU_BAR_REVEAL_STRIP));
 +}
 +
-+static inline bool menu_bar_strip_should_raise(unsigned state) {
-+  return (state & MENU_BAR_REVEAL_STRIP)
-+      && !(state & (MENU_BAR_SHOWN | MENU_BAR_SIRI_SHOWN));
++static inline uint32_t menu_bar_strip_level(int* last_layer, int observed_layer,
++                                            bool blocked) {
++  if (observed_layer) *last_layer = observed_layer;
++  return *last_layer && !blocked ? (uint32_t)*last_layer + 1 : 0;
 +}
 +
-+static inline bool menu_bar_strip_near_top(CGPoint pointer, CGRect display) {
++static inline bool menu_bar_strip_near_top(CGPoint pointer, CGRect display,
++                                           CGFloat distance) {
 +  return pointer.x >= CGRectGetMinX(display)
 +      && pointer.x < CGRectGetMaxX(display)
 +      && pointer.y >= CGRectGetMinY(display)
-+      && pointer.y <= CGRectGetMinY(display) + 50;
++      && pointer.y <= CGRectGetMinY(display) + distance;
 +}
 --- /dev/null
 +++ b/src/menu_bar_strip_poll.h
-@@ -0,0 +1,66 @@
+@@ -0,0 +1,65 @@
 +#pragma once
 +#include "menu_bar_strip.h"
 +
@@ -101,15 +110,14 @@
 +  }
 +
 +  CGEventRef event = CGEventCreate(NULL);
++  bool has_pointer = event != NULL;
++  CGPoint pointer = has_pointer ? CGEventGetLocation(event) : CGPointZero;
++  if (event) CFRelease(event);
 +  bool active = false;
-+  if (event) {
-+    CGPoint pointer = CGEventGetLocation(event);
-+    for (uint32_t i = 0; i < manager->bar_count; ++i) {
-+      struct bar* bar = manager->bars[i];
-+      active |= bar->native_menu_shown || bar->siri_shown
-+                || menu_bar_strip_near_top(pointer, CGDisplayBounds(bar->did));
-+    }
-+    CFRelease(event);
++  for (uint32_t i = 0; i < manager->bar_count; ++i) {
++    struct bar* bar = manager->bars[i];
++    active |= bar->menu_bar_overlay_shown
++              || (has_pointer && menu_bar_strip_near_top(pointer, CGDisplayBounds(bar->did), 50));
 +  }
 +
 +  CFAbsoluteTime now = CFAbsoluteTimeGetCurrent();
@@ -121,6 +129,7 @@
 +        struct bar* bar = manager->bars[i];
 +        CGRect display = CGDisplayBounds(bar->did);
 +        unsigned state = 0;
++        int strip_layer = 0;
 +        for (CFIndex j = 0; j < CFArrayGetCount(windows); ++j) {
 +          CFDictionaryRef window = CFArrayGetValueAtIndex(windows, j);
 +          CFNumberRef layer_value = CFDictionaryGetValue(window, kCGWindowLayer);
@@ -132,22 +141,21 @@
 +              || !CFNumberGetValue(layer_value, kCFNumberIntType, &layer)
 +              || !CGRectMakeWithDictionaryRepresentation(bounds_value, &bounds))
 +            continue;
-+          bool agent = owner && CFEqual(owner, CFSTR("MenuBarAgent"));
-+          state |= menu_bar_strip_classify(bounds, layer, agent, display);
-+          bool siri = owner && CFEqual(owner, CFSTR("Siri"));
-+          if (menu_bar_strip_siri_visible(bounds, layer, siri, display))
-+            state |= MENU_BAR_SIRI_SHOWN;
++          unsigned kind = menu_bar_strip_classify(bounds, layer, owner, display);
++          if (kind == MENU_BAR_REVEAL_STRIP && layer > strip_layer)
++            strip_layer = layer;
++          state |= kind;
 +        }
 +
-+        bar->native_menu_shown = (state & MENU_BAR_SHOWN) != 0;
-+        bar->siri_shown = (state & MENU_BAR_SIRI_SHOWN) != 0;
-+        bool raised = manager->position == POSITION_TOP
-+                      && menu_bar_strip_should_raise(state);
-+        if (raised != bar->menu_bar_raised) {
-+          bar->menu_bar_raised = raised;
++        bar->menu_bar_overlay_shown = menu_bar_strip_overlay_shown(state);
++        bool blocked = manager->position != POSITION_TOP || bar->menu_bar_overlay_shown
++                       || (has_pointer && menu_bar_strip_near_top(pointer, display, 1));
++        uint32_t level = menu_bar_strip_level(&bar->reveal_strip_layer, strip_layer, blocked);
++        if (level != bar->menu_bar_level) {
++          bar->menu_bar_level = level;
 +          bar_order_item_windows(bar);
 +        }
-+        active |= bar->native_menu_shown || bar->siri_shown;
++        active |= bar->menu_bar_overlay_shown;
 +      }
 +      CFRelease(windows);
 +      windows_unfreeze();
