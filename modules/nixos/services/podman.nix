@@ -26,7 +26,7 @@ in
         timerConfig = {
           OnCalendar = [
             ""
-            "*-*-* *:00/15:00"
+            "*-*-* *:00/10:00"
           ];
           RandomizedDelaySec = 0;
           AccuracySec = "1s";
