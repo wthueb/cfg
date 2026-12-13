@@ -50,6 +50,7 @@ in
         environment = {
           WB_CONFIG_PATH = "/config/config.yaml";
           WB_LOG_DIR = "/logs";
+          TZ = config.time.timeZone;
         };
         volumes = [
           "${workerConfig}:/config/config.yaml:ro"
