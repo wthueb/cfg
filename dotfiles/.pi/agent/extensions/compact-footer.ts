@@ -93,6 +93,17 @@ function quota(theme: Theme, raw: string): string {
   ).join("");
 }
 
+function gateway(theme: Theme, raw: string): string {
+  const text = singleLine(raw);
+  if (!text) return "";
+  return text.split(/\s{2,}/u).map((part) => {
+    if (part.startsWith("⚠") || /unavailable|last known/u.test(part)) return theme.fg("warning", part);
+    return part.split(/(\$[\d,.]+|∞)/u).map((piece, index) =>
+      piece ? theme.fg(index % 2 === 0 ? "muted" : "mdCode", piece) : "",
+    ).join("");
+  }).join(theme.fg("dim", " · "));
+}
+
 function usageStats(
   summary: ReturnType<typeof summarize>,
   context: ReturnType<ExtensionContext["getContextUsage"]>,
@@ -157,7 +168,9 @@ export default function (pi: ExtensionAPI) {
           const extra = activities(theme, status);
           return [
             aligned(place, borderColor(modelText), width),
-            aligned(counts, quota(theme, status.get("usage") ?? ""), width),
+            aligned(counts, model?.provider === "sf-llm-gateway"
+              ? gateway(theme, status.get("sf-llm-gateway") ?? "")
+              : quota(theme, status.get("usage") ?? ""), width),
             ...(extra ? [truncateToWidth(extra, width)] : []),
           ];
         },
