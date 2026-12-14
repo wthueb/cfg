@@ -42,11 +42,11 @@ in
         (lib.mkIf cfg.personal {
           homebrew = {
             masApps = {
-              "Bitwarden" = 1352778147;
               "Home Assistant" = 1099568401;
               "WhatsApp Messenger" = 310633997;
             };
             casks = [
+              "1password"
               "lyn"
               "private-internet-access"
               "steam"
