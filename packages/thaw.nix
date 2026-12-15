@@ -31,8 +31,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
     attrPath = "thaw";
     extraArgs = [
       "--flake"
-      "--version=unstable"
-      "--version-regex=^([0-9]+[.][0-9]+[.][0-9]+(?:-.*)?)$"
+      "--version-regex=^([0-9]+[.][0-9]+[.][0-9]+)$"
     ];
   };
 

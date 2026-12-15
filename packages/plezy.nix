@@ -10,12 +10,12 @@
 }:
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "plezy";
-  version = "3.0.0-beta.8";
+  version = "3.0.0-beta.9";
 
   src = fetchurl {
     name = "plezy-${finalAttrs.version}.dmg";
     url = "https://github.com/edde746/plezy/releases/download/${finalAttrs.version}/plezy-macos.dmg";
-    hash = "sha256-lfJscRqGEBqFeZfa/Y+CxADeziH1b2sWLAVnBF7waYU=";
+    hash = "sha256-4Tfikp/ABJYVUYU05IZoxC+4mlDfGlUu8B0hCS6/bWA=";
   };
 
   nativeBuildInputs = [ _7zz ];
@@ -44,10 +44,9 @@ stdenvNoCC.mkDerivation (finalAttrs: {
     text = ''
       version=$(curl --fail --location --silent --show-error 'https://api.github.com/repos/edde746/plezy/releases?per_page=100' \
         | jq --exit-status --raw-output '
-            [.[] | select(.draft | not)
-              | select(any(.assets[]; .name == "plezy-macos.dmg"))]
+            [.[] | select(.draft | not)]
             | max_by(.published_at)
-            | .tag_name // error("No published macOS release found")
+            | .tag_name // error("No published release found")
           ')
       nix-update --flake --version "$version" --no-src plezy
       nix-update --flake --version=skip plezy
