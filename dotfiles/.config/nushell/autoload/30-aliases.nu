@@ -21,14 +21,3 @@ alias cat = bat --paging=auto
 
 alias fd = fd --hidden
 alias rg = rg --hidden --smart-case
-
-match $nu.os-info.name {
-    macos => {
-        alias copy = pbcopy
-        alias paste = pbpaste
-    },
-    windows => {
-        alias copy = clip.exe
-        alias paste = powershell.exe Get-Clipboard
-    },
-}
