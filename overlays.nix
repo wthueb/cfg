@@ -35,13 +35,13 @@
   (final: prev: {
     yabai = prev.yabai.overrideAttrs (
       finalAttrs: old: {
-        version = "7.11.0";
+        version = "7.11.1";
 
         src = final.fetchFromGitHub {
           owner = "Christian-SC26";
           repo = "yabai";
           tag = "v${finalAttrs.version}";
-          hash = "sha256-rDvBnTbHw6L4Get6SiXMhHIgYeOv/8zZs2X8D/vwQxg=";
+          hash = "sha256-lJXYSvRKCFLLqMBGS58sdEYyCatNJ3shP2NCCQcbN0w=";
         };
 
         meta = old.meta // {

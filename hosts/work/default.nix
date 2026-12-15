@@ -12,7 +12,7 @@
       personal = false;
     };
     keyboard.enable = true;
-    security.tcc.enable = lib.mkForce false;
+    sipDisabled = false;
   };
 
   homebrew.brews = [ "sf" ];

@@ -11,6 +11,7 @@
     ./programs/keyboardcleantool.nix
     ./programs/wezterm.nix
     ./security/tcc.nix
+    ./sip.nix
     ./services/codex-lb.nix
     ./services/kanata.nix
     ./services/meridian.nix

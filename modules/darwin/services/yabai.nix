@@ -12,6 +12,11 @@ in
 {
   options.wthueb.services.yabai = {
     enable = lib.mkEnableOption "Yabai with its window management rules and accessibility permission";
+    scriptingAddition = lib.mkOption {
+      type = lib.types.bool;
+      default = true;
+      description = "Whether to load the Yabai scripting addition, which requires partially disabled SIP.";
+    };
     signals = lib.mkOption {
       type = lib.types.lines;
       default = "";
@@ -30,7 +35,7 @@ in
     services.yabai = {
       enable = true;
       package = yabai;
-      enableScriptingAddition = true;
+      enableScriptingAddition = cfg.scriptingAddition;
 
       config = {
         debug_output = "off";
@@ -142,10 +147,11 @@ in
           );
         in
         ''
-          sudo yabai --load-sa
+          ${lib.optionalString cfg.scriptingAddition ''
+            sudo yabai --load-sa
 
-          yabai -m signal --add event=dock_did_restart action="sudo yabai --load-sa"
-
+            yabai -m signal --add event=dock_did_restart action="sudo yabai --load-sa"
+          ''}
           ${lib.removeSuffix "\n" cfg.signals}
 
           ${rulesConfig}
