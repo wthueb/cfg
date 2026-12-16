@@ -7,6 +7,7 @@
     ./prometheus.nix
     ./scrape-jobs.nix
     ./tempo.nix
+    ./thanos.nix
     ./tracing.nix
   ];
 

@@ -54,9 +54,16 @@ in
       enable = true;
       datasources.settings.datasources = [
         {
-          name = "Prometheus";
+          name = "Thanos";
+          uid = "thanos";
           type = "prometheus";
-          url = "http://${config.services.prometheus.listenAddress}:${toString config.services.prometheus.port}";
+          access = "proxy";
+          url = "http://${config.services.thanos.query.http-address}";
+          jsonData = {
+            prometheusType = "Thanos";
+            timeInterval = config.services.prometheus.globalConfig.scrape_interval;
+            customQueryParameters = "max_source_resolution=5m";
+          };
           isDefault = true;
           editable = false;
         }
