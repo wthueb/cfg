@@ -11,7 +11,7 @@ let
   standaloneHeight = 36;
   homeDirectory = "/Users/${username}";
   baseHome = {
-    imports = [ ../../home/programs/sketchybar.nix ];
+    imports = [ ./default.nix ];
     home = {
       inherit username homeDirectory;
       stateVersion = "26.05";
@@ -49,11 +49,11 @@ let
         specialArgs = { inherit username; };
         modules = [
           homeManagerModule
-          ../../features/desktop/options.nix
-          ../../features/desktop/sketchybar
-          ./amphetamine.nix
-          ../services/yabai.nix
-          ../security/tcc.nix
+          ../../../features/desktop/options.nix
+          ../../../features/desktop/sketchybar
+          ../../../darwin/programs/amphetamine.nix
+          ../../../darwin/services/yabai.nix
+          ../../../darwin/security/tcc.nix
           {
             nixpkgs.pkgs = pkgs;
             system.primaryUser = username;
@@ -71,9 +71,9 @@ let
             home-manager.users.${username} = {
               imports = [
                 baseHome
-                ../../home/security/tcc.nix
-                ../../home/services/skhd.nix
-                ../../features/keyboard/home.nix
+                ../../security/tcc.nix
+                ../../services/skhd.nix
+                ../../../features/keyboard/home.nix
                 homeModule
               ];
               wthueb.keyboard = {

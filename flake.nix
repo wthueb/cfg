@@ -3,7 +3,6 @@
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
     nixpkgs-darwin.url = "github:NixOS/nixpkgs/nixpkgs-26.05-darwin";
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
-    nixpkgs-fork.url = "github:wthueb/nixpkgs/master";
 
     multiverse.url = "github:fzakaria/nixpkgs-multiverse";
 
@@ -326,7 +325,7 @@
                 { };
           }
           // nixpkgs.lib.optionalAttrs (system == "aarch64-darwin") {
-            sketchybar-config = import ./modules/darwin/programs/sketchybar-test.nix {
+            sketchybar-config = import ./modules/home/programs/sketchybar/test.nix {
               inherit (inputs.nix-darwin.lib) darwinSystem;
               inherit (home-manager.lib) homeManagerConfiguration;
               homeManagerModule = home-manager.darwinModules.default;

@@ -13,6 +13,7 @@
         carapace
         cadvisor # 0.57.0+
         grafana-loki # 3.7.10+
+        macshot # 4.4.0+
         neovim
         nil
         nushell

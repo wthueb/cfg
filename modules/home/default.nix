@@ -9,11 +9,12 @@
     ./programs/neomutt.nix
     ./programs/neovim.nix
     ./programs/nushell.nix
-    ./programs/sketchybar.nix
+    ./programs/sketchybar
     ./programs/wezterm.nix
     ./security/tcc.nix
     ./services/bartender.nix
     ./services/bettermouse.nix
+    ./services/macshot.nix
     ./services/raycast.nix
     ./services/skhd.nix
     ./services/ssh-agent.nix

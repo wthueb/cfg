@@ -157,7 +157,10 @@
       home.stateVersion = "26.05";
     }
     (lib.mkIf pkgs.stdenv.isDarwin {
-      wthueb.services.bettermouse.enable = true;
+      wthueb.services = {
+        bettermouse.enable = true;
+        macshot.enable = true;
+      };
 
       targets.darwin = {
         defaults = {
