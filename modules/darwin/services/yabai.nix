@@ -163,6 +163,7 @@ in
     };
 
     launchd.user.agents.yabai.serviceConfig = {
+      LimitLoadToSessionType = "Aqua";
       StandardOutPath = logPath;
       StandardErrorPath = logPath;
     };

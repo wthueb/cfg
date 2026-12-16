@@ -6,6 +6,7 @@
     ./programs/brave.nix
     ./programs/direnv.nix
     ./programs/filebot.nix
+    ./programs/keyboardcleantool.nix
     ./programs/neomutt.nix
     ./programs/neovim.nix
     ./programs/nushell.nix

@@ -11,7 +11,6 @@ let
 in
 {
   wthueb.programs = {
-    alerter.enable = true;
     bash.enable = true;
     determinate-nix.enable = true;
     homebrew.enable = true;

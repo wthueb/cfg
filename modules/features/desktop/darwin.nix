@@ -26,7 +26,6 @@ in
         {
           wthueb.programs = {
             amphetamine.enable = true;
-            keyboardcleantool.enable = true;
             wezterm.muxServer.enable = true;
           };
           wthueb.services = {

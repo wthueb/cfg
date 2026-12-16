@@ -44,6 +44,7 @@ in
         enable = true;
         config = {
           Program = "${app}/Contents/MacOS/BetterMouse";
+          LimitLoadToSessionType = "Aqua";
           RunAtLoad = true;
           KeepAlive = true;
           StandardOutPath = logPath;

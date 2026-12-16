@@ -32,6 +32,7 @@ in
           thaw.enable = pkgs.stdenv.isDarwin;
         };
 
+        wthueb.programs.keyboardcleantool.enable = true;
         home.packages = [ pkgs.iina ];
       })
       (lib.mkIf cfg.personal {

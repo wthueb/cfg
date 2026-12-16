@@ -1,14 +1,12 @@
 {
   imports = [
     ./launchd-cleanup.nix
-    ./programs/alerter.nix
     ./programs/amphetamine.nix
     ./programs/app-store.nix
     ./programs/bash.nix
     ./programs/determinate-nix.nix
     ./programs/filebot.nix
     ./programs/homebrew.nix
-    ./programs/keyboardcleantool.nix
     ./programs/wezterm.nix
     ./security/tcc.nix
     ./sip.nix

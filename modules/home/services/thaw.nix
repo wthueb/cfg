@@ -32,6 +32,7 @@ in
         enable = true;
         config = {
           Program = "${app}/Contents/MacOS/Thaw";
+          LimitLoadToSessionType = "Aqua";
           RunAtLoad = true;
           KeepAlive = true;
           StandardOutPath = logPath;

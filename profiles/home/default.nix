@@ -157,6 +157,8 @@
       home.stateVersion = "26.05";
     }
     (lib.mkIf pkgs.stdenv.isDarwin {
+      home.packages = [ pkgs.alerter ];
+
       wthueb.services = {
         bettermouse.enable = true;
         macshot.enable = true;

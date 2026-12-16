@@ -46,6 +46,7 @@ in
         enable = true;
         config = {
           Program = "${app}/Contents/MacOS/Raycast";
+          LimitLoadToSessionType = "Aqua";
           RunAtLoad = true;
           KeepAlive.SuccessfulExit = false;
           StandardOutPath = logPath;

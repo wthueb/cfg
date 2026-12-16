@@ -111,6 +111,7 @@
     }@inputs:
     let
       packageSources = {
+        alerter = ./packages/alerter.nix;
         bettermouse = ./packages/bettermouse.nix;
         keyboardcleantool = ./packages/keyboardcleantool.nix;
         plezy = ./packages/plezy.nix;
@@ -374,6 +375,7 @@
             default = pkgs.mkShellNoCC {
               packages = [
                 deploy-rs.packages.${pkgs.stdenv.hostPlatform.system}.default
+                pkgs.nix-update
                 pkgs.sops
                 pkgs.grafana-alloy
               ];

@@ -35,6 +35,7 @@ in
           in
           {
             Program = "${cfg.package}/Applications/Bartender ${major}.app/Contents/MacOS/Bartender ${major}";
+            LimitLoadToSessionType = "Aqua";
             RunAtLoad = true;
             KeepAlive = true;
             StandardOutPath = logPath;

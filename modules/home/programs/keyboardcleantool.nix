@@ -9,7 +9,7 @@
     lib.mkEnableOption "KeyboardCleanTool with its accessibility permission";
 
   config = lib.mkIf config.wthueb.programs.keyboardcleantool.enable {
-    environment.systemPackages = [ pkgs.keyboardcleantool ];
+    home.packages = [ pkgs.keyboardcleantool ];
     wthueb.security.tcc.permissions.accessibility = [
       {
         client = "${pkgs.keyboardcleantool}/Applications/KeyboardCleanTool.app";

@@ -74,6 +74,7 @@ in
             "--config"
             (toString configuration)
           ];
+          LimitLoadToSessionType = "Aqua";
           RunAtLoad = true;
           KeepAlive = true;
           StandardOutPath = "${cfg.logDirectory}/skhd.log";

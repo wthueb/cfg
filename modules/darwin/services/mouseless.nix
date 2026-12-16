@@ -10,6 +10,7 @@ in
     homebrew.casks = [ "mouseless" ];
     launchd.user.agents.mouseless.serviceConfig = {
       Program = "/Applications/Mouseless.app/Contents/MacOS/mouseless";
+      LimitLoadToSessionType = "Aqua";
       RunAtLoad = true;
       KeepAlive = true;
       StandardOutPath = logPath;

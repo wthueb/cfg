@@ -27,6 +27,8 @@
         zipline # CVE fixes
         ;
 
+      swiftPackages_6 = unstable.swiftPackages;
+
       diffnav = unstable.diffnav.overrideAttrs (old: {
         version = "custom-${inputs.diffnav.shortRev}";
         src = inputs.diffnav;

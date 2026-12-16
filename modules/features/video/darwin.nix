@@ -1,6 +1,5 @@
 {
   config,
-  lib,
   username,
   ...
 }:
@@ -11,5 +10,4 @@ in
   imports = [ ./options.nix ];
 
   home-manager.users.${username}.wthueb.video.enable = cfg.enable;
-  wthueb.programs.filebot.enable = lib.mkIf cfg.enable true;
 }
