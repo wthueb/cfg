@@ -2,16 +2,6 @@ def cmd-exists [cmd: string] {
     not (which $cmd | is-empty)
 }
 
-def clip [text?: string]: [any -> nothing] {
-    if $text == null {
-        to text --no-newline
-    } else {
-        $text
-    } | encode base64 | collect {|payload|
-        print --raw --no-newline $"(ansi osc)52;c;($payload)(char bel)"
-    }
-}
-
 def "gh gist search" [] {
     let gists = (
         gh gist list
@@ -160,6 +150,7 @@ def until [
 }
 
 use ../modules/alloy.nu *
+use ../modules/clipboard.nu copy
 use (if $nu.os-info.name == macos { '../modules/amphetamine/cli.nu' } else { null }) *
 use ../modules/docker.nu *
 use ../modules/git.nu
