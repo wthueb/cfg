@@ -67,6 +67,11 @@ in
 
   services.cron.enable = true;
 
+  services.journald.extraConfig = ''
+    MaxRetentionSec=3day
+    MaxFileSec=1day
+  '';
+
   services.xserver.xkb = {
     layout = "us";
     variant = "";
