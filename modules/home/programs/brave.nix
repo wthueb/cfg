@@ -17,7 +17,7 @@ in
 
   config = lib.mkIf cfg.enable {
     home.packages = [ pkgs.brave ];
-    wthueb.security.tcc.permissions = lib.mkIf pkgs.stdenv.isDarwin {
+    wthueb.security.tcc.permissions = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
       camera = [ brave ];
       microphone = [ brave ];
       webBrowserPublicKeyCredential = [ brave ];

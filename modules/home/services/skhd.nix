@@ -46,12 +46,12 @@ in
     {
       assertions = [
         {
-          assertion = !cfg.enable || pkgs.stdenv.isDarwin;
+          assertion = !cfg.enable || pkgs.stdenv.hostPlatform.isDarwin;
           message = "wthueb.services.skhd is only supported on macOS";
         }
       ];
     }
-    (lib.mkIf (cfg.enable && pkgs.stdenv.isDarwin) {
+    (lib.mkIf (cfg.enable && pkgs.stdenv.hostPlatform.isDarwin) {
       xdg.configFile."skhd/skhdrc".source = configuration;
 
       wthueb.security.tcc.permissions = {

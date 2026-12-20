@@ -19,14 +19,14 @@ in
   config = lib.mkIf cfg.enable {
     assertions = [
       {
-        assertion = pkgs.stdenv.isDarwin;
+        assertion = pkgs.stdenv.hostPlatform.isDarwin;
         message = "wthueb.services.macshot is only supported on macOS";
       }
     ];
 
     home.packages = [ cfg.package ];
 
-    launchd.agents.macshot = lib.mkIf pkgs.stdenv.isDarwin {
+    launchd.agents.macshot = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
       enable = true;
       config = {
         Program = "${app}/Contents/MacOS/macshot";

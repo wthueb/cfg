@@ -26,7 +26,7 @@ in
 
         fonts.fontconfig.enable = true;
       }
-      (lib.mkIf pkgs.stdenv.isDarwin {
+      (lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
         wthueb = {
           services = {
             raycast.enable = true;
@@ -49,7 +49,7 @@ in
             vesktop
             winbox
           ])
-          ++ lib.optional pkgs.stdenv.isDarwin pkgs.plezy;
+          ++ lib.optional pkgs.stdenv.hostPlatform.isDarwin pkgs.plezy;
       })
     ]
   );

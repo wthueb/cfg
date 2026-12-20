@@ -20,12 +20,12 @@ in
     {
       assertions = [
         {
-          assertion = !cfg.enable || pkgs.stdenv.isDarwin;
+          assertion = !cfg.enable || pkgs.stdenv.hostPlatform.isDarwin;
           message = "wthueb.services.bettermouse is only supported on macOS";
         }
       ];
     }
-    (lib.mkIf (cfg.enable && pkgs.stdenv.isDarwin) {
+    (lib.mkIf (cfg.enable && pkgs.stdenv.hostPlatform.isDarwin) {
       home.packages = [ cfg.package ];
 
       wthueb.security.tcc.permissions =

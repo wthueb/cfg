@@ -16,7 +16,7 @@ in
 
   config = lib.mkIf cfg.enable {
     services.ssh-agent.enable = true;
-    launchd.agents.ssh-agent.config = lib.mkIf (pkgs.stdenv.isDarwin && cfg.logToFile) {
+    launchd.agents.ssh-agent.config = lib.mkIf (pkgs.stdenv.hostPlatform.isDarwin && cfg.logToFile) {
       StandardOutPath = logPath;
       StandardErrorPath = logPath;
     };

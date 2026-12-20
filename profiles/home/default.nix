@@ -156,7 +156,7 @@
 
       home.stateVersion = "26.05";
     }
-    (lib.mkIf pkgs.stdenv.isDarwin {
+    (lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
       home.packages = [ pkgs.alerter ];
 
       wthueb.services = {

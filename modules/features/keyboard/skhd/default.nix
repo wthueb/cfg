@@ -26,7 +26,7 @@ in
     };
   };
 
-  config = lib.mkIf (cfg.enable && pkgs.stdenv.isDarwin) {
+  config = lib.mkIf (cfg.enable && pkgs.stdenv.hostPlatform.isDarwin) {
     wthueb.services.skhd = {
       enable = true;
       package = pkgs.skhd-zig;
