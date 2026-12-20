@@ -10,7 +10,7 @@
     "groups"
     "email"
   ];
-  pre_configured_consent_duration = "1 month";
+  pre_configured_consent_duration = "10 years";
   response_types = [ "code" ];
   grant_types = [ "authorization_code" ];
   access_token_signed_response_alg = "none";

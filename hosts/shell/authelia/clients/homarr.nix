@@ -10,7 +10,6 @@
     "profile"
     "groups"
   ];
-  pre_configured_consent_duration = "1 month";
+  pre_configured_consent_duration = "10 years";
   userinfo_signed_response_alg = "none";
-  consent_mode = "implicit";
 }

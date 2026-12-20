@@ -9,5 +9,5 @@
     "email"
     "profile"
   ];
-  pre_configured_consent_duration = "1 month";
+  pre_configured_consent_duration = "10 years";
 }
