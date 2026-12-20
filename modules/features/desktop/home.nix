@@ -13,6 +13,8 @@ in
   config = lib.mkIf cfg.enable (
     lib.mkMerge [
       {
+        wthueb.programs.wezterm.enable = true;
+
         home.packages = with pkgs; [
           nerd-fonts.fira-code
           nerd-fonts.sauce-code-pro
@@ -23,30 +25,31 @@ in
         ];
 
         fonts.fontconfig.enable = true;
-
-        wthueb.programs.wezterm.enable = true;
       }
       (lib.mkIf pkgs.stdenv.isDarwin {
-        wthueb.services = {
-          raycast.enable = pkgs.stdenv.isDarwin;
-          thaw.enable = pkgs.stdenv.isDarwin;
+        wthueb = {
+          services = {
+            raycast.enable = true;
+            thaw.enable = true;
+          };
+
+          programs.keyboardcleantool.enable = true;
         };
 
-        wthueb.programs.keyboardcleantool.enable = true;
         home.packages = [ pkgs.iina ];
       })
       (lib.mkIf cfg.personal {
+        wthueb.programs.brave.enable = true;
+
         home.packages =
           (with pkgs; [
             element-desktop
-            (if stdenv.hostPlatform.isDarwin then firefox-bin-unwrapped else firefox-bin)
+            firefox-bin
             thunderbird-esr-bin
             vesktop
             winbox
           ])
-          ++ lib.optional pkgs.stdenv.hostPlatform.isDarwin pkgs.plezy;
-
-        wthueb.programs.brave.enable = true;
+          ++ lib.optional pkgs.stdenv.isDarwin pkgs.plezy;
       })
     ]
   );
