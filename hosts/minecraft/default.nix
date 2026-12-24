@@ -2,6 +2,7 @@
   inputs,
   config,
   pkgs,
+  username,
   ...
 }:
 let
@@ -25,6 +26,10 @@ in
   imports = [ inputs.nix-minecraft.nixosModules.minecraft-servers ];
 
   wthueb.proxmox-guest.enable = true;
+
+  users.users.${username}.openssh.authorizedKeys.keys = [
+    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMp7CCqNduBSgT6UoiEZJ4mU91jndbPVyLvpcBTCqjjC wil-mac nix remote builder"
+  ];
 
   nixpkgs.overlays = [ inputs.nix-minecraft.overlay ];
 

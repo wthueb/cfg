@@ -33,6 +33,10 @@ in
   };
   wthueb.services.tailscale.enable = true;
 
+  users.users.${username}.openssh.authorizedKeys.keys = [
+    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMp7CCqNduBSgT6UoiEZJ4mU91jndbPVyLvpcBTCqjjC wil-mac nix remote builder"
+  ];
+
   wthueb.nas.shares.data.path = "/volume1/data";
 
   networking.firewall.allowedTCPPorts = [

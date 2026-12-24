@@ -19,7 +19,7 @@ let
     sshUser = builtins.head (
       builtins.attrNames self.nixosConfigurations.${hostName}.config.home-manager.users
     );
-    sshKey = "${hm.home.homeDirectory}/.ssh/id_ed25519";
+    sshKey = "/var/root/.ssh/nix_builder";
   };
 in
 {
