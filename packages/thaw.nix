@@ -7,11 +7,11 @@
 }:
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "thaw";
-  version = "3.0.1";
+  version = "3.0.2";
 
   src = fetchurl {
     url = "https://github.com/thaw-app/Thaw/releases/download/${finalAttrs.version}/Thaw_${finalAttrs.version}.zip";
-    hash = "sha256-YYEQwczkUIVE0lmaThbInic4BOqRLssqUyHwaUWfzHs=";
+    hash = "sha256-hvUMbekGZDVQNpgwXXEXjvu4gNPNBTgDp88YHU3441A=";
   };
 
   sourceRoot = ".";

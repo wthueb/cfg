@@ -9,11 +9,8 @@
       };
     in
     {
-      inherit (unstable)
+      inherit (unstable) # bleeding edge
         carapace
-        cadvisor # 0.57.0+
-        grafana-loki # 3.7.10+
-        macshot # 4.4.0+
         neovim
         nil
         nushell
@@ -23,6 +20,12 @@
         starship
         wezterm
         yabai
+        ;
+
+      inherit (unstable) # compatibility reasons
+        cadvisor # 0.57.0+
+        grafana-loki # 3.7.10+
+        macshot # 4.4.0+
         zig_0_17
         zipline # CVE fixes
         ;
