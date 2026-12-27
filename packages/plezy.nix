@@ -10,12 +10,12 @@
 }:
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "plezy";
-  version = "3.0.0-beta.13";
+  version = "3.0.0-beta.14";
 
   src = fetchurl {
     name = "plezy-${finalAttrs.version}.dmg";
     url = "https://github.com/edde746/plezy/releases/download/${finalAttrs.version}/plezy-macos.dmg";
-    hash = "sha256-ctCBTuqgeCpRDPYwLKYt4AA1+lX3Am5GcMfHS5fhhAc=";
+    hash = "sha256-HrP/EwVDZLkCyZ/tBGtVk4lB2LWThrYbbyBk95O/C9M=";
   };
 
   nativeBuildInputs = [ _7zz ];
