@@ -26,7 +26,7 @@ in
 
     home.packages = [ cfg.package ];
 
-    launchd.agents.macshot = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
+    launchd.agents.macshot = {
       enable = true;
       config = {
         Program = "${app}/Contents/MacOS/macshot";
@@ -46,6 +46,7 @@ in
         };
       in
       {
+        accessibility = [ macshot ];
         camera = [ macshot ];
         screenCapture = [ macshot ];
       };
