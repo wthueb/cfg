@@ -1,6 +1,5 @@
 {
   self,
-  inputs,
   config,
   lib,
   pkgs,
@@ -11,10 +10,6 @@ let
   ida = self.nixosConfigurations.ida.config;
 in
 {
-  boot.kernelPackages = pkgs.linuxPackagesFor (
-    inputs.multiverse.multiverse.${pkgs.stdenv.hostPlatform.system}.version "linux_6_18" "6.18.54"
-  );
-
   wthueb.programs.determinate-nix.enable = true;
   wthueb.services.openssh.enable = true;
 
@@ -67,10 +62,10 @@ in
 
   services.cron.enable = true;
 
-  services.journald.extraConfig = ''
-    MaxRetentionSec=3day
-    MaxFileSec=1day
-  '';
+  services.journald.settings.Journal = {
+    MaxRetentionSec = "3day";
+    MaxFileSec = "1day";
+  };
 
   services.xserver.xkb = {
     layout = "us";

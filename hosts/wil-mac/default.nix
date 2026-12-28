@@ -32,10 +32,7 @@ in
     keyboard.enable = true;
     programs.determinate-nix.distributedBuilds = {
       enable = true;
-      machines = [
-        (builder "minecraft" 4 3)
-        (builder "mbk" 4 1)
-      ];
+      machines = [ (builder "minecraft" 4 3) ];
     };
     services = {
       codex-lb.enable = true;

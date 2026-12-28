@@ -2,11 +2,11 @@
   lib,
   fetchFromGitHub,
   nix-update,
-  swiftPackages_6,
+  swiftPackages,
   writeShellScript,
 }:
 let
-  inherit (swiftPackages_6)
+  inherit (swiftPackages)
     fetchSwiftPMDeps
     stdenv
     swift

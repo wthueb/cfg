@@ -11,6 +11,7 @@
   config = lib.mkIf config.wthueb.programs.nushell.enable {
     programs.nushell = {
       enable = true;
+      loadSessionVariables = false;
       configDir = "${config.xdg.configHome}/nushell/nix";
       configFile.text = ''
         let vars = (

@@ -13,29 +13,15 @@
         grpc_listen_port = 9096;
       };
       distributor.receivers.otlp.protocols.grpc.endpoint = "0.0.0.0:4317";
-      ingester = {
+      live_store = {
         max_block_duration = "5m";
-        lifecycler.ring = {
-          kvstore.store = "inmemory";
-          replication_factor = 1;
-        };
+        wal.path = "/var/lib/tempo/live-store/wal";
+        shutdown_marker_dir = "/var/lib/tempo/live-store";
       };
-      compactor.compaction.block_retention = "720h";
-      metrics_generator = {
-        ring = {
-          kvstore.store = "inmemory";
-          instance_addr = "127.0.0.1";
-        };
-        storage.path = "/var/lib/tempo/generator/wal";
-        traces_storage.path = "/var/lib/tempo/generator/traces";
-        processor.local_blocks = {
-          filter_server_spans = false;
-          flush_to_storage = true;
-        };
-      };
-      overrides.defaults.metrics_generator.processors = [ "local-blocks" ];
+      backend_scheduler.local_work_path = "/var/lib/tempo";
+      backend_worker.compaction.block_retention = "720h";
       query_frontend.metrics = {
-        max_duration = config.services.tempo.settings.compactor.compaction.block_retention;
+        max_duration = config.services.tempo.settings.backend_worker.compaction.block_retention;
         concurrent_jobs = 8;
       };
       storage.trace = {
