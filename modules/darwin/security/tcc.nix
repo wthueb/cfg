@@ -9,6 +9,7 @@ let
 
   serviceSpecs = {
     accessibility = {
+      settingsLabel = "Accessibility";
       scope = "system";
       service = "kTCCServiceAccessibility";
       authReason = 4;
@@ -16,6 +17,7 @@ let
       indirectType = 0;
     };
     inputMonitoring = {
+      settingsLabel = "Input Monitoring";
       scope = "system";
       service = "kTCCServiceListenEvent";
       authReason = 4;
@@ -23,6 +25,7 @@ let
       indirectType = 0;
     };
     contacts = {
+      settingsLabel = "Contacts";
       scope = "user";
       service = "kTCCServiceAddressBook";
       authReason = 2;
@@ -30,6 +33,7 @@ let
       indirectType = null;
     };
     photos = {
+      settingsLabel = "Photos";
       scope = "user";
       service = "kTCCServicePhotos";
       authReason = 2;
@@ -37,6 +41,7 @@ let
       indirectType = null;
     };
     microphone = {
+      settingsLabel = "Microphone";
       scope = "user";
       service = "kTCCServiceMicrophone";
       authReason = 2;
@@ -44,6 +49,7 @@ let
       indirectType = null;
     };
     screenCapture = {
+      settingsLabel = "Screen & System Audio Recording";
       scope = "system";
       service = "kTCCServiceScreenCapture";
       authReason = 4;
@@ -51,6 +57,7 @@ let
       indirectType = 0;
     };
     camera = {
+      settingsLabel = "Camera";
       scope = "user";
       service = "kTCCServiceCamera";
       authReason = 2;
@@ -58,6 +65,7 @@ let
       indirectType = null;
     };
     bluetooth = {
+      settingsLabel = "Bluetooth";
       scope = "user";
       service = "kTCCServiceBluetoothAlways";
       authReason = 2;
@@ -65,6 +73,7 @@ let
       indirectType = null;
     };
     calendar = {
+      settingsLabel = "Calendars";
       scope = "user";
       service = "kTCCServiceCalendar";
       authReason = 2;
@@ -72,6 +81,7 @@ let
       indirectType = null;
     };
     webBrowserPublicKeyCredential = {
+      settingsLabel = "Passkeys Access for Web Browsers";
       scope = "user";
       service = "kTCCServiceWebBrowserPublicKeyCredential";
       authReason = 2;
@@ -79,6 +89,7 @@ let
       indirectType = null;
     };
     appleEvents = {
+      settingsLabel = "Automation";
       scope = "user";
       service = "kTCCServiceAppleEvents";
       authReason = 3;
@@ -98,12 +109,26 @@ let
       name: entries:
       map (
         entry:
-        serviceSpecs.${name}
+        removeAttrs serviceSpecs.${name} [ "settingsLabel" ]
         // {
           inherit (entry) client bundleIdentifier indirectObject;
         }
       ) entries
     ) knownPermissions
+  );
+
+  manualPermissionLines = lib.concatLists (
+    lib.mapAttrsToList (
+      name: entries:
+      [ "  ${serviceSpecs.${name}.settingsLabel}:" ]
+      ++ lib.concatMap (
+        entry:
+        [ "    ${entry.client}" ]
+        ++ lib.optional (
+          entry.indirectObject != null
+        ) "      Automation target: ${entry.indirectObject.path}"
+      ) (lib.sortOn (entry: lib.toLower (builtins.baseNameOf entry.client)) entries)
+    ) (lib.filterAttrs (_: entries: entries != [ ]) knownPermissions)
   );
 
   appleEventsValid = builtins.all (entry: entry.indirectObject != null) (
@@ -180,6 +205,19 @@ in
         tccManifest = manifest;
       };
     }
+    (lib.mkIf (!cfg.enable && manualPermissionLines != [ ]) {
+      system.activationScripts.postActivation.text = lib.mkAfter ''
+        printf '%s\n' ${
+          lib.escapeShellArgs (
+            [
+              "Automatic TCC management is disabled. Review these permissions in System Settings → Privacy & Security:"
+              "Where there is an add (+) button, press ⇧⌘G in the file picker to paste the path. Otherwise, use the feature that needs access and approve the macOS prompt."
+            ]
+            ++ manualPermissionLines
+          )
+        }
+      '';
+    })
     (lib.mkIf cfg.enable {
       system.activationScripts.checks.text = lib.mkAfter ''
         ${manager}/bin/nix-tcc-manager check ${managerArguments}
