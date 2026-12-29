@@ -4,7 +4,6 @@
 
 [core]
     whitespace = fix,-indent-with-non-tab,tab-in-indent,tabwidth=4
-    excludesfile = ~/.gitignore_global
     symlinks = true
 
 [pager]
@@ -117,6 +116,3 @@
     sb = status -s -b
     subpull = !git submodule foreach git pull --tags origin main
     subup = submodule update --init --recursive
-
-[include]
-    path = .gitconfig.custom

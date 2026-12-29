@@ -57,7 +57,13 @@
             pkgs.gh-markdown-preview
           ];
         };
-        git.enable = true;
+        git = {
+          enable = true;
+          includes = [ { path = ../../dotfiles/.config/git/config; } ];
+          ignores = lib.splitString "\n" (
+            lib.removeSuffix "\n" (builtins.readFile ../../dotfiles/.config/git/ignore)
+          );
+        };
         jq.enable = true;
         less = {
           enable = true;
@@ -148,6 +154,7 @@
       home.file = import ../../lib/home-files.nix {
         inherit lib;
         exclude = [
+          ".config/git"
           ".config/nushell"
           ".config/nvim"
           ".config/wezterm"
