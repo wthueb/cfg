@@ -1,6 +1,6 @@
 keys:
   - &admin_wil age1te5q0klrgvyy25vxanxawc7zdvgactkrvgtdadwz8kn7phkshsfqhqhg27
-  - &server_wil-mac age1aj7lu0lfe8h55lx7g00vnd6pq86qsljpwrw946klvkls6zvhc33qenr7pq
+  - &server_wil-mac age1gvqyehurqghhdkdqqdvu535jhncepkse39surm3jwvcnhj7kwusscscxzp
   - &home_wil-mac age1te5q0klrgvyy25vxanxawc7zdvgactkrvgtdadwz8kn7phkshsfqhqhg27
   - &server_mbk age19v8nn6fs0akrrm7khuwstvd7kqhfp9fdkqakepmsg9zc855n3vzqh0np03
   - &home_mbk age1mgjw4nu5n0wl7cg7dyntlwweg6yy7jvlgensnfzxd984nxgfh4wq59jurr
