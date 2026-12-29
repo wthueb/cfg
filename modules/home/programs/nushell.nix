@@ -11,19 +11,8 @@
   config = lib.mkIf config.wthueb.programs.nushell.enable {
     programs.nushell = {
       enable = true;
-      loadSessionVariables = false;
-      configDir = "${config.xdg.configHome}/nushell/nix";
+      loadSessionVariables = true;
       configFile.text = ''
-        let vars = (
-          ${lib.getExe pkgs.bashInteractive} -lic ${lib.getExe' pkgs.uutils-coreutils-noprefix "env"}
-          | lines
-          | parse --regex '^(?<name>[^=]+)=(?<value>.*)$'
-          | where name !~ '^(_|FILE_PWD|PWD|OLDPWD|SHELL|SHLVL|CURRENT_FILE|STARSHIP_SESSION_KEY|PROMPT_COMMAND.*|PROMPT.*INDICATOR)$'
-          | reduce --fold {} {|row, acc| $acc | upsert $row.name $row.value }
-          | update PATH { split row (char esep) | path expand --no-symlink | uniq }
-        )
-        load-env $vars
-
         $env.NIXPKGS_ALLOW_UNFREE = 1
 
         def --wrapped pi [...args] {
@@ -32,6 +21,7 @@
           }
         }
       '';
+      extraConfig = lib.mkOrder 1600 (builtins.readFile ../../../dotfiles/.config/nushell/config.nu);
       plugins = with pkgs.nushellPlugins; [
         formats
         #polars
@@ -39,14 +29,31 @@
       ];
     };
 
-    home.file =
+    home.file = lib.mkMerge [
       (import ../../../lib/home-files.nix {
         inherit lib;
         prefix = ".config/nushell";
+        exclude = [ ".config/nushell/config.nu" ];
       })
-      // {
-        "${config.xdg.configHome}/nushell/plugin.msgpackz".source =
-          config.lib.file.mkOutOfStoreSymlink "${config.programs.nushell.configDir}/plugin.msgpackz";
-      };
+      (lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
+        "${config.programs.nushell.configDir}/env.nu".text = lib.mkBefore ''
+          let inherited_system_env = ($env.__NIX_DARWIN_SET_ENVIRONMENT_DONE? | is-not-empty)
+          if $inherited_system_env or ($env.MANPATH? != null) {
+            let system_paths = (
+              ^/usr/libexec/path_helper -s
+              | lines
+              | parse --regex '^(?<name>PATH|MANPATH)="(?<value>.*)"; export (?:PATH|MANPATH);$'
+              | transpose --header-row --as-record
+            )
+            if $inherited_system_env and ($system_paths.PATH? != null) {
+              $env.PATH = ($system_paths.PATH | split row (char esep) | path expand --no-symlink | uniq)
+            }
+            if $system_paths.MANPATH? != null {
+              $env.MANPATH = $system_paths.MANPATH
+            }
+          }
+        '';
+      })
+    ];
   };
 }

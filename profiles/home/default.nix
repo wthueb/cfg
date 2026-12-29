@@ -45,7 +45,12 @@
         };
         carapace.enable = true;
         fd.enable = true;
-        fzf.enable = true;
+        fzf = {
+          enable = true;
+          changeDirWidget.nushell.command = "";
+          fileWidget.nushell.command = "";
+          historyWidget.nushell.command = "";
+        };
         gh = {
           enable = true;
           extensions = [
@@ -74,6 +79,7 @@
             u back-scroll
           '';
         };
+        nix-index.enable = true;
         ripgrep.enable = true;
         starship.enable = true;
         tealdeer = {
@@ -119,8 +125,6 @@
         vivid = {
           enable = true;
           activeTheme = "catppuccin-mocha";
-          enableBashIntegration = true;
-          enableNushellIntegration = false;
         };
       };
 

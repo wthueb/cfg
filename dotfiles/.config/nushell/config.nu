@@ -1,5 +1,3 @@
-source (if ('~/.config/nushell/nix/config.nu' | path exists) { '~/.config/nushell/nix/config.nu' } else { null })
-
 use std "path add"
 use std/dirs shells-aliases *
 
@@ -35,7 +33,6 @@ $env.config.hooks = {
         PWD: [{|before, after| null }] # run if the PWD environment is different since the last repl input
     }
     display_output: "if (term size).columns >= 100 { table -e } else { table }" # run to display the output of a pipeline
-    command_not_found: { null } # return an error message when a command is not found
 }
 
 $env.EDITOR = "nvim"
