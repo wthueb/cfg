@@ -27,6 +27,8 @@
         unstable.${name};
     in
     {
+      inherit unstable;
+
       # bleeding edge
       inherit (unstable)
         carapace

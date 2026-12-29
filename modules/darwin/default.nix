@@ -8,6 +8,7 @@
     ./programs/filebot.nix
     ./programs/homebrew.nix
     ./programs/wezterm.nix
+    ./replace-dependencies.nix
     ./security/tcc.nix
     ./sip.nix
     ./services/codex-lb.nix

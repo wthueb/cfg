@@ -26,6 +26,15 @@ in
 
   system = {
     primaryUser = username;
+
+    replaceDependencies.replacements =
+      assert lib.assertMsg (lib.versionOlder pkgs.curl.version "8.24.0")
+        "Remove the curl graft: stable nixpkgs provides ${pkgs.curl.version}.";
+      map (output: {
+        oldDependency = pkgs.curl.${output};
+        newDependency = pkgs.unstable.curl.${output};
+      }) pkgs.curl.outputs;
+
     activationScripts.postActivation.text = lib.mkAfter ''
       /bin/launchctl config user path ${lib.escapeShellArg config.launchd.user.envVariables.PATH}
     '';
