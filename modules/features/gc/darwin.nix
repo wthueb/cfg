@@ -6,10 +6,12 @@
 }:
 let
   cfg = config.wthueb.gc;
+  nixBin =
+    if config.nix.enable then "${config.nix.package}/bin" else "/nix/var/nix/profiles/default/bin";
   pruneGenerations = pkgs.writeShellScript "nix-generation-pruning" (
     import ./prune-generations.nix {
       inherit lib;
-      nixEnv = "/nix/var/nix/profiles/default/bin/nix-env";
+      nixEnv = "${nixBin}/nix-env";
       olderThan = cfg.generations.olderThan;
       profiles = [ "/nix/var/nix/profiles/system" ];
     }
@@ -30,7 +32,6 @@ in
   config = lib.mkIf cfg.enable (
     lib.mkMerge [
       (lib.mkIf cfg.store.automatic {
-        nix.package = pkgs.nix;
         nix.gc = {
           automatic = true;
           options = "";

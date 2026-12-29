@@ -375,7 +375,7 @@
             default = pkgs.mkShellNoCC {
               packages = [
                 deploy-rs.packages.${pkgs.stdenv.hostPlatform.system}.default
-                pkgs.nix-update
+                pkgs.unstable.nix-update
                 pkgs.sops
                 pkgs.grafana-alloy
               ];
@@ -383,7 +383,7 @@
 
             powershell = pkgs.mkShell {
               packages = [
-                pkgs.powershell
+                pkgs.unstable.powershell
               ];
             };
           }

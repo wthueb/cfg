@@ -42,6 +42,7 @@
 
       cadvisor = unstableUntil "cadvisor" "0.57.0";
       macshot = unstableUntil "macshot" "4.4.0";
+      nix = unstableUntil "nix" "2.36.1"; # needed for curl 8.23.0 avoidance in work host
 
       diffnav = unstable.diffnav.overrideAttrs (old: {
         version = "custom-${inputs.diffnav.shortRev}";

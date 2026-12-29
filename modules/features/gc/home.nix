@@ -9,11 +9,15 @@ let
   isDarwin = pkgs.stdenv.hostPlatform.isDarwin;
   nixPackage =
     if config.nix.enable && config.nix.package != null then config.nix.package else pkgs.nix;
+  nixBin =
+    if isDarwin && !(config.nix.enable && config.nix.package != null) then
+      "/nix/var/nix/profiles/default/bin"
+    else
+      "${nixPackage}/bin";
   pruneGenerations = pkgs.writeShellScript "home-manager-generation-pruning" (
     import ./prune-generations.nix {
       inherit lib;
-      nixEnv =
-        if isDarwin then "/nix/var/nix/profiles/default/bin/nix-env" else "${nixPackage}/bin/nix-env";
+      nixEnv = "${nixBin}/nix-env";
       olderThan = cfg.generations.olderThan;
       profiles = [
         "${config.xdg.stateHome}/nix/profiles/home-manager"
@@ -38,7 +42,7 @@ in
     launchd.agents = lib.mkIf isDarwin {
       nix-gc.config = lib.mkIf cfg.store.automatic {
         ProgramArguments = lib.mkForce [
-          "/nix/var/nix/profiles/default/bin/nix-collect-garbage"
+          "${nixBin}/nix-collect-garbage"
         ];
         StartCalendarInterval = lib.mkForce [
           {
