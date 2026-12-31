@@ -41,6 +41,11 @@
     sipDisabled = false;
   };
 
+  home-manager.users.${username} = {
+    home.packages = with pkgs; [ postgresql ];
+    programs.awscli.enable = true;
+  };
+
   homebrew.brews = [ "sf" ];
 
   system = {

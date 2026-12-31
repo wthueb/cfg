@@ -150,6 +150,7 @@
       };
 
       xdg.enable = true;
+      home.preferXdgDirectories = true;
 
       home.file = import ../../lib/home-files.nix {
         inherit lib;
