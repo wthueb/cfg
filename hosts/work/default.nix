@@ -35,6 +35,7 @@
     desktop = {
       enable = true;
       elgato = true;
+      webcam = true;
       personal = false;
     };
     keyboard.enable = true;

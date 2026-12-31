@@ -13,7 +13,10 @@ in
     ./sketchybar
   ];
 
-  options.wthueb.desktop.elgato = lib.mkEnableOption "Elgato applications";
+  options.wthueb.desktop = {
+    elgato = lib.mkEnableOption "Elgato applications";
+    webcam = lib.mkEnableOption "Webcam applications";
+  };
 
   config = lib.mkMerge [
     {
@@ -56,6 +59,9 @@ in
             "elgato-stream-deck"
             "elgato-wave-link"
           ];
+        })
+        (lib.mkIf cfg.webcam {
+          homebrew.casks = [ "insta360-link-controller" ];
         })
       ]
     ))
