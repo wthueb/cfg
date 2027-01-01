@@ -31,6 +31,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
     attrPath = "thaw";
     extraArgs = [
       "--flake"
+      "--use-github-releases"
       "--version-regex=^([0-9]+[.][0-9]+[.][0-9]+)$"
     ];
   };
